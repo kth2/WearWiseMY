@@ -1,6 +1,6 @@
 /** Local data model (spec §11.2). All values stay on the device. */
 
-export type Language = 'zh' | 'en' | 'ms';
+export type Language = 'zh' | 'en';
 export type Units = 'cm' | 'in';
 export type Section = 'menswear' | 'womenswear' | 'any';
 export type Fit = 'slim' | 'regular' | 'relaxed' | 'oversized';
