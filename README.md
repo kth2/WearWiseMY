@@ -36,4 +36,6 @@ Playwright 默认使用 `/usr/bin/google-chrome`，可用 `CHROME_PATH` 指定�
 
 ## 部署
 
-`out/` 是纯静态文件，可放到任何静态主机（如 Cloudflare Pages、Vercel、GitHub Pages）。构建命令 `npm run build`，输出目录 `out`。
+合并到 main 后，`.github/workflows/deploy.yml` 会自动构建并发布到 GitHub Pages：https://kth2.github.io/WearWiseMY/
+
+本机试子路径版本：`NEXT_PUBLIC_BASE_PATH=/WearWiseMY npm run build && NEXT_PUBLIC_BASE_PATH=/WearWiseMY npm start`，打开 http://localhost:3000/WearWiseMY/。

@@ -7,7 +7,9 @@ describe('PWA manifest', () => {
 
   it('is installable as a standalone app', () => {
     expect(manifest.display).toBe('standalone');
-    expect(manifest.start_url).toBe('/');
+    // Relative, so the app also works under a sub-path such as GitHub Pages.
+    expect(manifest.start_url).toBe('./');
+    expect(manifest.scope).toBe('./');
     const sizes = manifest.icons.map((i: { sizes: string }) => i.sizes);
     expect(sizes).toContain('192x192');
     expect(sizes).toContain('512x512');

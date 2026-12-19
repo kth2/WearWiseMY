@@ -1,4 +1,5 @@
 import type { MessageKey } from '@/i18n';
+import { withBase } from '@/lib/basePath';
 
 /**
  * Inspiration slots for the home screen (1A). Until the licensed image library
@@ -13,11 +14,11 @@ export interface InspirationSlot {
 }
 
 export const INSPIRATION_SLOTS: InspirationSlot[] = [
-  { id: 'jp-minimal', region: 'jp', title: 'inspiration.style.jpMinimal', fallbackImage: '/fallback/jp.svg' },
-  { id: 'kr-office', region: 'kr', title: 'inspiration.style.krOffice', fallbackImage: '/fallback/kr.svg' },
-  { id: 'tw-modern', region: 'cntw', title: 'inspiration.style.twModernTraditional', fallbackImage: '/fallback/cntw.svg' },
-  { id: 'my-tropical', region: 'sea', title: 'inspiration.style.myTropical', fallbackImage: '/fallback/sea.svg' },
-  { id: 'general', region: 'general', title: 'inspiration.style.general', fallbackImage: '/fallback/general.svg' },
+  { id: 'jp-minimal', region: 'jp', title: 'inspiration.style.jpMinimal', fallbackImage: withBase('/fallback/jp.svg') },
+  { id: 'kr-office', region: 'kr', title: 'inspiration.style.krOffice', fallbackImage: withBase('/fallback/kr.svg') },
+  { id: 'tw-modern', region: 'cntw', title: 'inspiration.style.twModernTraditional', fallbackImage: withBase('/fallback/cntw.svg') },
+  { id: 'my-tropical', region: 'sea', title: 'inspiration.style.myTropical', fallbackImage: withBase('/fallback/sea.svg') },
+  { id: 'general', region: 'general', title: 'inspiration.style.general', fallbackImage: withBase('/fallback/general.svg') },
 ];
 
 export const REGION_LABEL: Record<InspirationSlot['region'], MessageKey> = {

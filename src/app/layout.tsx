@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/AppShell';
+import { withBase } from '@/lib/basePath';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'WearWise MY',
   description: 'Personal style and shopping assistant for Malaysia. Data stays on your phone.',
-  manifest: '/manifest.webmanifest',
-  icons: { icon: '/icons/icon-192.png', apple: '/icons/icon-192.png' },
+  manifest: withBase('/manifest.webmanifest'),
+  icons: { icon: withBase('/icons/icon-192.png'), apple: withBase('/icons/icon-192.png') },
   appleWebApp: { capable: true, title: 'WearWise MY', statusBarStyle: 'default' },
 };
 
