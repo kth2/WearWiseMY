@@ -5,6 +5,8 @@ import path from 'node:path';
 
 const ROOT = path.resolve('out');
 const PORT = Number(process.env.PORT ?? 3000);
+// Optional sub-path, to try a GitHub Pages build locally: NEXT_PUBLIC_BASE_PATH=/WearWiseMY
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
@@ -24,7 +26,14 @@ async function resolveFile(urlPath) {
 }
 
 createServer(async (req, res) => {
-  const urlPath = new URL(req.url ?? '/', 'http://localhost').pathname;
+  let urlPath = new URL(req.url ?? '/', 'http://localhost').pathname;
+  if (BASE) {
+    if (!urlPath.startsWith(BASE)) {
+      res.writeHead(404).end('Not found');
+      return;
+    }
+    urlPath = urlPath.slice(BASE.length) || '/';
+  }
   const file = (await resolveFile(urlPath)) ?? (await resolveFile('/404.html'));
   if (!file) {
     res.writeHead(404).end('Not found');
