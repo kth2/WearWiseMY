@@ -6,6 +6,10 @@ async function startAsGuest(page: Page) {
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button').click();
   await expect(dialog).toBeHidden();
+  // Onboarding starts after the notice; leave it for later.
+  await expect(page).toHaveURL(/\/onboarding\/$/);
+  await page.getByRole('link', { name: '稍后再填' }).click();
+  await expect(page).toHaveURL(/\/$/);
 }
 
 test.use({ locale: 'zh-CN' });

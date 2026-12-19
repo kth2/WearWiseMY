@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import zh from '@/i18n/zh.json';
 import en from '@/i18n/en.json';
-import { detectLanguage, translate } from '@/i18n';
+import { SUPPORTED_LANGUAGES, detectLanguage, translate } from '@/i18n';
 
 describe('i18n', () => {
   it('zh and en have exactly the same keys', () => {
@@ -19,8 +19,8 @@ describe('i18n', () => {
     expect(translate('en', 'common.plannedIn', { phase: '1B' })).toContain('1B');
   });
 
-  it('Malay falls back to English while it has no content', () => {
-    expect(translate('ms', 'nav.today')).toBe(en['nav.today']);
+  it('supports only Chinese and English', () => {
+    expect(SUPPORTED_LANGUAGES).toEqual(['zh', 'en']);
   });
 
   it('detects first-launch language from the browser', () => {

@@ -1,16 +1,14 @@
 import zh from './zh.json';
 import en from './en.json';
-import ms from './ms.json';
 import type { Language } from '@/db/types';
 
 export type MessageKey = keyof typeof zh;
 type Dictionary = Record<MessageKey, string>;
 
-/** Malay is reserved: until it has content, missing keys fall back to English. */
+/** Only Chinese and English (the person does not need Malay, 2026-12-19). */
 export const dictionaries: Record<Language, Partial<Dictionary>> = {
   zh: zh as Dictionary,
   en: en as Dictionary,
-  ms: ms as Partial<Dictionary>,
 };
 
 export const SUPPORTED_LANGUAGES: Language[] = ['zh', 'en'];

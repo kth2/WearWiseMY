@@ -6,7 +6,8 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { INSPIRATION_SLOTS } from '@/data/inspiration';
 
 export default function TodayPage() {
-  const { t, lang } = useI18n();
+  const { t, lang, profile } = useI18n();
+  const resume = (profile?.onboardingStep ?? 0) > 0;
   const today = new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 'en-MY', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
   return (
     <main>
@@ -39,11 +40,13 @@ export default function TodayPage() {
         <p className="text-sm text-muted">{t('today.empty')}</p>
       </section>
 
-      <section className="mx-5 mt-4 rounded-xl border border-line p-5">
-        <h2 className="font-serif text-lg text-ink">{t('today.setupProfile')}</h2>
-        <p className="mt-1 text-sm text-muted">{t('today.setupProfileHint')}</p>
-        <Link href="/me/profile/" className="btn-primary mt-4 inline-block">{t('today.setupProfile')}</Link>
-      </section>
+      {profile && !profile.onboardingDone ? (
+        <section className="mx-5 mt-4 rounded-xl border border-line p-5" data-testid="setup-card">
+          <h2 className="font-serif text-lg text-ink">{t(resume ? 'onboarding.continue' : 'today.setupProfile')}</h2>
+          <p className="mt-1 text-sm text-muted">{t('today.setupProfileHint')}</p>
+          <Link href="/onboarding/" className="btn-primary mt-4 inline-block">{t(resume ? 'onboarding.continue' : 'today.setupProfile')}</Link>
+        </section>
+      ) : null}
     </main>
   );
 }
