@@ -15,6 +15,7 @@ test('five-step onboarding with a skipped step, then profile shows the answers',
 
   // 1 Age: under 18 is explained and not saved.
   await expect(page.getByText('第 1 / 5 步')).toBeVisible();
+  await page.getByTestId('section-choice').getByRole('button', { name: '男装' }).click();
   await page.getByText('直接填年龄').click();
   await page.getByRole("spinbutton").fill('17');
   await page.getByRole('button', { name: '保存并继续' }).click();
@@ -50,7 +51,6 @@ test('five-step onboarding with a skipped step, then profile shows the answers',
   await page.getByRole('button', { name: '上班' }).click();
   await page.getByTestId('budget-min').fill('50');
   await page.getByTestId('budget-max').fill('150');
-  await page.getByRole('button', { name: '男装' }).click();
   await page.getByRole('button', { name: '完成' }).click();
 
   await expect(h1(page)).toHaveText('今日穿搭');
@@ -64,7 +64,7 @@ test('five-step onboarding with a skipped step, then profile shows the answers',
   await expect(page.getByTestId('profile-style')).toContainText('韩系 › 日常休闲');
   await expect(page.getByTestId('profile-style')).toContainText('喜欢 海军蓝');
   await expect(page.getByTestId('profile-occasions')).toContainText('每件 RM50–150');
-  await expect(page.getByTestId('profile-occasions')).toContainText('男装');
+  await expect(page.getByTestId('section-value')).toHaveText('男装');
 });
 
 test('onboarding resumes where it was left', async ({ page }) => {

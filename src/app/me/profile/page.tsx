@@ -47,6 +47,7 @@ export default function ProfilePage() {
       <PageHeader title={t('profile.title')} backHref="/me/" />
       <div className="space-y-3 px-5 pb-8">
         <Card id="age" title={t('profile.section.age')}>
+          <p className="text-ink" data-testid="section-value">{t(labelKey('section', profile.section))}</p>
           {age !== null && band ? (
             <>
               <p className="text-ink" data-testid="age-value">{t('profile.ageValue', { age, band })}</p>
@@ -92,7 +93,6 @@ export default function ProfilePage() {
             <p>{t('profile.budgetRange', { min: profile.budgetMinRm ?? 0, max: profile.budgetMaxRm ?? '…' })}</p>
           ) : null}
           {profile.totalBudgetRm !== undefined ? <p>{t('profile.budgetTotal', { total: profile.totalBudgetRm })}</p> : null}
-          <p>{t('common.labelValue', { label: t('section.title'), value: t(labelKey('section', profile.section)) })}</p>
         </Card>
 
         <Card id="body" title={t('profile.section.bodyHair')}>
