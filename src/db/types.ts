@@ -127,6 +127,8 @@ export interface OutfitFeedback {
 
 export interface ShoppingListItem {
   id?: number;
+  /** Template item key (templateId:itemId), used to avoid duplicates. */
+  itemKey?: string;
   spec: Record<string, unknown>;
   priority: number;
   targetPriceRm?: number;
@@ -147,4 +149,20 @@ export interface AiSettings {
 export interface Secret {
   id: string;
   value: string;
+}
+
+/** User-edited search keywords for one checklist item (1C). */
+export interface KeywordOverride {
+  itemKey: string;
+  zh?: string;
+  en?: string;
+}
+
+/** "结果不对" feedback for a search link (1C). */
+export interface SearchFeedback {
+  id?: number;
+  itemKey: string;
+  retailer: string;
+  query: string;
+  createdAt: string;
 }

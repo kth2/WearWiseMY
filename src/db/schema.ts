@@ -11,6 +11,8 @@ import type {
   Profile,
   ReferenceGarment,
   Secret,
+  KeywordOverride,
+  SearchFeedback,
   ShoppingListItem,
   StylePref,
   WardrobeItem,
@@ -50,6 +52,14 @@ export const SCHEMA_VERSIONS: SchemaVersion[] = [
       secrets: 'id',
     },
   },
+  {
+    // 1C: edited search keywords and "结果不对" feedback, both kept on the device.
+    version: 2,
+    stores: {
+      keywordOverrides: 'itemKey',
+      searchFeedback: '++id, itemKey, retailer, createdAt',
+    },
+  },
 ];
 
 export class WearWiseDB extends Dexie {
@@ -68,6 +78,8 @@ export class WearWiseDB extends Dexie {
   shoppingList!: EntityTable<ShoppingListItem, 'id'>;
   aiSettings!: EntityTable<AiSettings, 'id'>;
   secrets!: EntityTable<Secret, 'id'>;
+  keywordOverrides!: EntityTable<KeywordOverride, 'itemKey'>;
+  searchFeedback!: EntityTable<SearchFeedback, 'id'>;
 
   constructor(name: string = DB_NAME, versions: SchemaVersion[] = SCHEMA_VERSIONS) {
     super(name);

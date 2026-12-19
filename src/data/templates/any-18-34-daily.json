@@ -1,0 +1,223 @@
+{
+  "id": "any-18-34-daily",
+  "status": "draft",
+  "section": "any",
+  "ageBands": [
+    "18-24",
+    "25-34"
+  ],
+  "occasions": [
+    "daily",
+    "sport"
+  ],
+  "note": {
+    "zh": "草稿：内容等你审核",
+    "en": "Draft: awaiting your review"
+  },
+  "items": [
+    {
+      "id": "tee",
+      "priority": 1,
+      "catalog": "tshirt",
+      "qty": 3,
+      "colours": [
+        "white",
+        "black",
+        "grey"
+      ],
+      "fabric": "cotton",
+      "formality": 1,
+      "occasions": [
+        "daily"
+      ],
+      "reason": {
+        "zh": "三件素色T恤，可以多一点颜色。",
+        "en": "Three plain tees; feel free to add colour."
+      }
+    },
+    {
+      "id": "overshirt",
+      "priority": 2,
+      "catalog": "overshirt",
+      "qty": 1,
+      "colours": [
+        "lightBlue"
+      ],
+      "fabric": "linen",
+      "formality": 2,
+      "occasions": [
+        "daily",
+        "dining"
+      ],
+      "reason": {
+        "zh": "薄衬衫可以当外套，也可以单穿。",
+        "en": "A light shirt worn open or on its own."
+      }
+    },
+    {
+      "id": "jeans",
+      "priority": 3,
+      "catalog": "jeans",
+      "qty": 1,
+      "colours": [
+        "blue"
+      ],
+      "fabric": "denim",
+      "formality": 2,
+      "occasions": [
+        "daily"
+      ],
+      "reason": {
+        "zh": "一条直筒牛仔裤百搭。",
+        "en": "One pair of straight jeans goes with everything."
+      }
+    },
+    {
+      "id": "shorts",
+      "priority": 4,
+      "catalog": "shorts",
+      "qty": 1,
+      "colours": [
+        "khaki"
+      ],
+      "fabric": "cotton",
+      "formality": 1,
+      "occasions": [
+        "daily"
+      ],
+      "reason": {
+        "zh": "热天必备短裤。",
+        "en": "Shorts for the heat."
+      }
+    },
+    {
+      "id": "joggers",
+      "priority": 5,
+      "catalog": "joggers",
+      "qty": 1,
+      "colours": [
+        "black"
+      ],
+      "fabric": "quickDry",
+      "formality": 1,
+      "occasions": [
+        "daily",
+        "sport"
+      ],
+      "reason": {
+        "zh": "速干运动裤，运动和休闲都能穿。",
+        "en": "Quick-dry joggers for sport and lounging."
+      }
+    },
+    {
+      "id": "polo",
+      "priority": 6,
+      "catalog": "polo",
+      "qty": 1,
+      "colours": [
+        "navy"
+      ],
+      "fabric": "cotton",
+      "formality": 2,
+      "occasions": [
+        "daily",
+        "dining"
+      ],
+      "reason": {
+        "zh": "想穿得整齐一点时的 Polo。",
+        "en": "A polo for when you want to look neater."
+      }
+    },
+    {
+      "id": "sneakers",
+      "priority": 7,
+      "catalog": "whiteSneakers",
+      "qty": 1,
+      "colours": [
+        "white"
+      ],
+      "fabric": "canvas",
+      "formality": 1,
+      "occasions": [
+        "daily"
+      ],
+      "reason": {
+        "zh": "白色休闲鞋。",
+        "en": "White sneakers."
+      }
+    },
+    {
+      "id": "sport",
+      "priority": 8,
+      "catalog": "sportShoes",
+      "qty": 1,
+      "colours": [
+        "black"
+      ],
+      "fabric": "polyester",
+      "formality": 1,
+      "occasions": [
+        "sport"
+      ],
+      "reason": {
+        "zh": "运动用的跑鞋。",
+        "en": "Running shoes for sport."
+      }
+    },
+    {
+      "id": "sandals",
+      "priority": 9,
+      "catalog": "sandals",
+      "qty": 1,
+      "colours": [
+        "black"
+      ],
+      "fabric": "polyester",
+      "formality": 1,
+      "occasions": [
+        "daily"
+      ],
+      "reason": {
+        "zh": "日常凉鞋。",
+        "en": "Everyday sandals."
+      }
+    },
+    {
+      "id": "cap",
+      "priority": 10,
+      "catalog": "cap",
+      "qty": 1,
+      "colours": [
+        "black"
+      ],
+      "fabric": "cotton",
+      "formality": 1,
+      "occasions": [
+        "daily",
+        "sport"
+      ],
+      "reason": {
+        "zh": "挡太阳的帽子。",
+        "en": "A cap for the sun."
+      }
+    },
+    {
+      "id": "backpack",
+      "priority": 11,
+      "catalog": "backpack",
+      "qty": 1,
+      "colours": [
+        "black"
+      ],
+      "fabric": "polyester",
+      "formality": 1,
+      "occasions": [
+        "daily"
+      ],
+      "reason": {
+        "zh": "日常双肩包。",
+        "en": "An everyday backpack."
+      }
+    }
+  ]
+}

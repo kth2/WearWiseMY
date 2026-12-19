@@ -1,0 +1,250 @@
+{
+  "id": "menswear-35-44-daily-work",
+  "status": "draft",
+  "section": "menswear",
+  "ageBands": [
+    "35-44",
+    "45-54"
+  ],
+  "occasions": [
+    "daily",
+    "work"
+  ],
+  "note": {
+    "zh": "草稿：内容等你审核",
+    "en": "Draft: awaiting your review"
+  },
+  "items": [
+    {
+      "id": "tee",
+      "priority": 1,
+      "catalog": "tshirt",
+      "qty": 3,
+      "colours": [
+        "white",
+        "grey",
+        "navy"
+      ],
+      "fabric": "cotton",
+      "formality": 1,
+      "occasions": [
+        "daily"
+      ],
+      "reason": {
+        "zh": "三件素色T恤是日常的底，热天棉质最舒服。",
+        "en": "Three plain tees are the everyday base; cotton is the most comfortable in the heat."
+      }
+    },
+    {
+      "id": "oxford",
+      "priority": 2,
+      "catalog": "oxfordShirt",
+      "qty": 2,
+      "colours": [
+        "white",
+        "lightBlue"
+      ],
+      "fabric": "cotton",
+      "formality": 3,
+      "occasions": [
+        "work",
+        "dining"
+      ],
+      "reason": {
+        "zh": "有领衬衫上班和聚餐都适用，白和浅蓝最好配。",
+        "en": "A collared shirt works for the office and dinners; white and light blue match everything."
+      }
+    },
+    {
+      "id": "polo",
+      "priority": 3,
+      "catalog": "polo",
+      "qty": 2,
+      "colours": [
+        "navy",
+        "black"
+      ],
+      "fabric": "quickDry",
+      "formality": 2,
+      "occasions": [
+        "daily",
+        "work"
+      ],
+      "reason": {
+        "zh": "Polo 介于T恤和衬衫之间，适合 smart casual。",
+        "en": "A polo sits between a tee and a shirt: ideal smart casual."
+      }
+    },
+    {
+      "id": "chino",
+      "priority": 4,
+      "catalog": "chino",
+      "qty": 2,
+      "colours": [
+        "khaki",
+        "navy"
+      ],
+      "fabric": "stretchCotton",
+      "formality": 3,
+      "occasions": [
+        "daily",
+        "work"
+      ],
+      "reason": {
+        "zh": "直筒休闲裤配T恤、Polo、衬衫都可以，弹力面料坐得舒服。",
+        "en": "Straight chinos go with tees, polos and shirts; stretch cotton is comfortable seated."
+      }
+    },
+    {
+      "id": "jeans",
+      "priority": 5,
+      "catalog": "jeans",
+      "qty": 1,
+      "colours": [
+        "navy"
+      ],
+      "fabric": "denim",
+      "formality": 2,
+      "occasions": [
+        "daily",
+        "dining"
+      ],
+      "reason": {
+        "zh": "深色直筒牛仔裤耐看，比浅色更正式。",
+        "en": "Dark straight jeans last and look smarter than light washes."
+      }
+    },
+    {
+      "id": "sneakers",
+      "priority": 6,
+      "catalog": "whiteSneakers",
+      "qty": 1,
+      "colours": [
+        "white"
+      ],
+      "fabric": "canvas",
+      "formality": 1,
+      "occasions": [
+        "daily"
+      ],
+      "reason": {
+        "zh": "白色休闲鞋能配大部分日常穿搭。",
+        "en": "White sneakers go with most everyday outfits."
+      }
+    },
+    {
+      "id": "loafers",
+      "priority": 7,
+      "catalog": "loafers",
+      "qty": 1,
+      "colours": [
+        "brown",
+        "black"
+      ],
+      "fabric": "leather",
+      "formality": 3,
+      "occasions": [
+        "work",
+        "dining",
+        "wedding"
+      ],
+      "reason": {
+        "zh": "深色乐福鞋或德比鞋应付上班和正式一点的场合。",
+        "en": "Dark loafers or derbies cover work and smarter occasions."
+      }
+    },
+    {
+      "id": "belt",
+      "priority": 8,
+      "catalog": "belt",
+      "qty": 1,
+      "colours": [
+        "brown",
+        "black"
+      ],
+      "fabric": "leather",
+      "formality": 3,
+      "occasions": [
+        "work"
+      ],
+      "reason": {
+        "zh": "皮带与鞋同色系。",
+        "en": "Match the belt to the shoes."
+      }
+    },
+    {
+      "id": "shorts",
+      "priority": 9,
+      "catalog": "shorts",
+      "qty": 1,
+      "colours": [
+        "khaki"
+      ],
+      "fabric": "cotton",
+      "formality": 1,
+      "occasions": [
+        "daily"
+      ],
+      "reason": {
+        "zh": "周末热天穿的休闲短裤。",
+        "en": "Shorts for hot weekends."
+      }
+    },
+    {
+      "id": "jacket",
+      "priority": 10,
+      "catalog": "lightJacket",
+      "qty": 1,
+      "colours": [
+        "navy"
+      ],
+      "fabric": "cotton",
+      "formality": 2,
+      "occasions": [
+        "work"
+      ],
+      "reason": {
+        "zh": "冷气办公室用的薄外套。",
+        "en": "A light layer for air-conditioned offices."
+      }
+    },
+    {
+      "id": "sandals",
+      "priority": 11,
+      "catalog": "sandals",
+      "qty": 1,
+      "colours": [
+        "black"
+      ],
+      "fabric": "leather",
+      "formality": 1,
+      "occasions": [
+        "daily"
+      ],
+      "reason": {
+        "zh": "热带天气的日常凉鞋。",
+        "en": "Everyday sandals for the tropics."
+      }
+    },
+    {
+      "id": "watch",
+      "priority": 12,
+      "catalog": "watch",
+      "qty": 1,
+      "colours": [
+        "black",
+        "grey"
+      ],
+      "fabric": "leather",
+      "formality": 2,
+      "occasions": [
+        "work",
+        "dining"
+      ],
+      "reason": {
+        "zh": "简约手表，金属色调与皮带扣统一。",
+        "en": "A simple watch; keep metals consistent with the belt buckle."
+      }
+    }
+  ]
+}
