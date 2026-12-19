@@ -1,0 +1,248 @@
+{
+  "id": "womenswear-25-34-daily-work",
+  "status": "draft",
+  "section": "womenswear",
+  "ageBands": [
+    "25-34",
+    "35-44"
+  ],
+  "occasions": [
+    "daily",
+    "work"
+  ],
+  "note": {
+    "zh": "草稿：内容等你审核",
+    "en": "Draft: awaiting your review"
+  },
+  "items": [
+    {
+      "id": "tee",
+      "priority": 1,
+      "catalog": "tshirt",
+      "qty": 3,
+      "colours": [
+        "white",
+        "black",
+        "beige"
+      ],
+      "fabric": "cotton",
+      "formality": 1,
+      "occasions": [
+        "daily"
+      ],
+      "reason": {
+        "zh": "三件素色T恤是日常的底。",
+        "en": "Three plain tees are the everyday base."
+      }
+    },
+    {
+      "id": "blouse",
+      "priority": 2,
+      "catalog": "blouse",
+      "qty": 2,
+      "colours": [
+        "white",
+        "lightBlue"
+      ],
+      "fabric": "polyester",
+      "formality": 3,
+      "occasions": [
+        "work",
+        "dining"
+      ],
+      "reason": {
+        "zh": "上班和聚餐都能穿的衬衫。",
+        "en": "A blouse for work and dinners."
+      }
+    },
+    {
+      "id": "trousers",
+      "priority": 3,
+      "catalog": "trousers",
+      "qty": 2,
+      "colours": [
+        "black",
+        "beige"
+      ],
+      "fabric": "stretchCotton",
+      "formality": 3,
+      "occasions": [
+        "work"
+      ],
+      "reason": {
+        "zh": "直筒长裤上班最实用。",
+        "en": "Straight trousers are the most useful for work."
+      }
+    },
+    {
+      "id": "jeans",
+      "priority": 4,
+      "catalog": "jeans",
+      "qty": 1,
+      "colours": [
+        "blue"
+      ],
+      "fabric": "denim",
+      "formality": 2,
+      "occasions": [
+        "daily",
+        "dining"
+      ],
+      "reason": {
+        "zh": "一条直筒牛仔裤日常百搭。",
+        "en": "One pair of straight jeans goes with everything casual."
+      }
+    },
+    {
+      "id": "skirt",
+      "priority": 5,
+      "catalog": "midiSkirt",
+      "qty": 1,
+      "colours": [
+        "navy"
+      ],
+      "fabric": "polyester",
+      "formality": 3,
+      "occasions": [
+        "work",
+        "dining"
+      ],
+      "reason": {
+        "zh": "中长半身裙比短裙更适合上班。",
+        "en": "A midi skirt suits the office better than a short one."
+      }
+    },
+    {
+      "id": "dress",
+      "priority": 6,
+      "catalog": "shirtDress",
+      "qty": 1,
+      "colours": [
+        "black"
+      ],
+      "fabric": "cotton",
+      "formality": 3,
+      "occasions": [
+        "work",
+        "dining",
+        "wedding"
+      ],
+      "reason": {
+        "zh": "一件衬衫连衣裙就是一整套。",
+        "en": "A shirt dress is a whole outfit on its own."
+      }
+    },
+    {
+      "id": "cardigan",
+      "priority": 7,
+      "catalog": "cardigan",
+      "qty": 1,
+      "colours": [
+        "beige"
+      ],
+      "fabric": "cotton",
+      "formality": 2,
+      "occasions": [
+        "work"
+      ],
+      "reason": {
+        "zh": "冷气房用的薄开衫。",
+        "en": "A light cardigan for air-conditioning."
+      }
+    },
+    {
+      "id": "sneakers",
+      "priority": 8,
+      "catalog": "whiteSneakers",
+      "qty": 1,
+      "colours": [
+        "white"
+      ],
+      "fabric": "canvas",
+      "formality": 1,
+      "occasions": [
+        "daily"
+      ],
+      "reason": {
+        "zh": "白色休闲鞋配大部分日常穿搭。",
+        "en": "White sneakers go with most casual outfits."
+      }
+    },
+    {
+      "id": "flats",
+      "priority": 9,
+      "catalog": "flats",
+      "qty": 1,
+      "colours": [
+        "black"
+      ],
+      "fabric": "leather",
+      "formality": 2,
+      "occasions": [
+        "work",
+        "daily"
+      ],
+      "reason": {
+        "zh": "平底鞋走路舒服，上班也得体。",
+        "en": "Flats are comfortable and smart enough for work."
+      }
+    },
+    {
+      "id": "heels",
+      "priority": 10,
+      "catalog": "lowHeels",
+      "qty": 1,
+      "colours": [
+        "beige"
+      ],
+      "fabric": "leather",
+      "formality": 4,
+      "occasions": [
+        "work",
+        "wedding",
+        "dining"
+      ],
+      "reason": {
+        "zh": "低跟鞋应付正式一点的场合。",
+        "en": "Low heels for smarter occasions."
+      }
+    },
+    {
+      "id": "tote",
+      "priority": 11,
+      "catalog": "toteBag",
+      "qty": 1,
+      "colours": [
+        "brown",
+        "black"
+      ],
+      "fabric": "leather",
+      "formality": 3,
+      "occasions": [
+        "work"
+      ],
+      "reason": {
+        "zh": "能放下文件的托特包。",
+        "en": "A tote that fits documents."
+      }
+    },
+    {
+      "id": "sandals",
+      "priority": 12,
+      "catalog": "sandals",
+      "qty": 1,
+      "colours": [
+        "beige"
+      ],
+      "fabric": "leather",
+      "formality": 1,
+      "occasions": [
+        "daily"
+      ],
+      "reason": {
+        "zh": "热带天气的日常凉鞋。",
+        "en": "Everyday sandals for the tropics."
+      }
+    }
+  ]
+}

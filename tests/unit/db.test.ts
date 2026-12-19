@@ -6,6 +6,7 @@ import { acknowledgePrivacy, ensureProfile, setLanguage, setUnits } from '@/db/p
 const EXPECTED_TABLES = [
   'profile', 'measurements', 'referenceGarments', 'fitPrefs', 'stylePrefs', 'colourPrefs', 'occasionPrefs',
   'wardrobeItems', 'photos', 'wearLog', 'outfits', 'outfitFeedback', 'shoppingList', 'aiSettings', 'secrets',
+  'keywordOverrides', 'searchFeedback',
 ];
 
 let db: WearWiseDB;
@@ -60,7 +61,7 @@ describe('database', () => {
     const upgraded = new WearWiseDB(name, [
       ...SCHEMA_VERSIONS,
       {
-        version: 2,
+        version: SCHEMA_VERSIONS.length + 1,
         stores: { measurements: '++id, type, recordedAt, [type+recordedAt], source' },
         upgrade: async (tx) => {
           await tx.table('measurements').toCollection().modify({ source: 'manual' });
@@ -74,6 +75,19 @@ describe('database', () => {
     expect(m[0]).toMatchObject({ type: 'height', value: 170, source: 'manual' });
     upgraded.close();
     db = new WearWiseDB(name);
+  });
+
+  it('version 1 data survives the real upgrade to the latest version', async () => {
+    db.close();
+    await Dexie.delete(name);
+    const v1 = new WearWiseDB(name, SCHEMA_VERSIONS.slice(0, 1));
+    await v1.open();
+    await v1.measurements.add({ type: 'waist', value: 84, recordedAt: '2026-01-01T00:00:00.000Z' });
+    v1.close();
+    db = new WearWiseDB(name);
+    await db.open();
+    expect(await db.measurements.count()).toBe(1);
+    expect(await db.keywordOverrides.count()).toBe(0);
   });
 
   it('schema versions only increase', () => {
