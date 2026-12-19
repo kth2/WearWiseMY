@@ -1,0 +1,49 @@
+'use client';
+
+/* eslint-disable @next/next/no-img-element -- static export with local SVG fallbacks */
+import Link from 'next/link';
+import { useI18n } from '@/i18n/I18nProvider';
+import { INSPIRATION_SLOTS } from '@/data/inspiration';
+
+export default function TodayPage() {
+  const { t, lang } = useI18n();
+  const today = new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 'en-MY', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
+  return (
+    <main>
+      <header className="px-5 pt-6 pb-2">
+        <p className="eyebrow" suppressHydrationWarning>{today}</p>
+        <h1 className="font-serif text-3xl text-ink">{t('today.title')}</h1>
+        <p className="mt-1 text-sm text-muted">{t('app.tagline')}</p>
+      </header>
+
+      <section aria-labelledby="inspiration-heading" className="mt-4">
+        <div className="flex items-baseline justify-between px-5">
+          <h2 id="inspiration-heading" className="font-serif text-xl text-ink">
+            {t('today.inspiration')} <span className="eyebrow ml-1">{t('today.inspirationEn')}</span>
+          </h2>
+          <Link href="/inspiration/" className="text-sm text-accent">{t('today.seeAll')} →</Link>
+        </div>
+        <ul className="mt-3 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-2" data-testid="inspiration-strip">
+          {INSPIRATION_SLOTS.map((slot) => (
+            <li key={slot.id} className="w-36 shrink-0 snap-start">
+              <Link href="/inspiration/" className="block">
+                <img src={slot.fallbackImage} alt="" className="aspect-[3/4] w-full rounded-md object-cover" />
+                <p className="mt-2 text-xs text-ink">{t(slot.title)}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mx-5 mt-6 rounded-xl bg-card p-5">
+        <p className="text-sm text-muted">{t('today.empty')}</p>
+      </section>
+
+      <section className="mx-5 mt-4 rounded-xl border border-line p-5">
+        <h2 className="font-serif text-lg text-ink">{t('today.setupProfile')}</h2>
+        <p className="mt-1 text-sm text-muted">{t('today.setupProfileHint')}</p>
+        <Link href="/me/profile/" className="btn-primary mt-4 inline-block">{t('today.setupProfile')}</Link>
+      </section>
+    </main>
+  );
+}
