@@ -3,9 +3,8 @@
 import { useState, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useI18n } from '@/i18n/I18nProvider';
-import { OCCASIONS, SECTIONS } from '@/data/profileOptions';
-import type { Section as ClothingSection } from '@/db/types';
-import { getOccasions, setBudget, setOccasions, setSection, ProfileValidationError } from './repo';
+import { OCCASIONS } from '@/data/profileOptions';
+import { getOccasions, setBudget, setOccasions, ProfileValidationError } from './repo';
 import { Chip, ErrorText, FormFooter, Section, parseNumber, type FormProps } from './ui';
 import { labelKey } from './labels';
 
@@ -21,7 +20,6 @@ function Inner({ onDone, doneLabel, onSkip, initialOccasions }: FormProps & { in
   const [min, setMin] = useState(profile?.budgetMinRm?.toString() ?? '');
   const [max, setMax] = useState(profile?.budgetMaxRm?.toString() ?? '');
   const [total, setTotal] = useState(profile?.totalBudgetRm?.toString() ?? '');
-  const [section, setLocalSection] = useState<ClothingSection>(profile?.section ?? 'any');
   const [error, setError] = useState(false);
 
   async function submit(e: FormEvent) {
@@ -37,7 +35,6 @@ function Inner({ onDone, doneLabel, onSkip, initialOccasions }: FormProps & { in
       throw err;
     }
     await setOccasions(occasions);
-    await setSection(section);
     onDone();
   }
 
@@ -66,15 +63,6 @@ function Inner({ onDone, doneLabel, onSkip, initialOccasions }: FormProps & { in
         </div>
         <div className="mt-3">{input(t('budget.total'), total, setTotal, 'budget-total')}</div>
         <ErrorText>{error ? t('budget.error') : null}</ErrorText>
-      </Section>
-      <Section title={t('section.title')} note={t('section.note')}>
-        <div className="flex flex-wrap gap-2">
-          {SECTIONS.map((s) => (
-            <Chip key={s} pressed={section === s} onClick={() => setLocalSection(s)}>
-              {t(labelKey('section', s))}
-            </Chip>
-          ))}
-        </div>
       </Section>
       <FormFooter doneLabel={doneLabel} onSkip={onSkip} />
     </form>

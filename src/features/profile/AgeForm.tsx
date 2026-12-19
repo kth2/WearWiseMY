@@ -2,8 +2,11 @@
 
 import { useState, type FormEvent } from 'react';
 import { useI18n } from '@/i18n/I18nProvider';
-import { clearAge, isAgeError, setDateOfBirth, setManualAge } from './repo';
-import { ErrorText, FormFooter, parseNumber, type FormProps } from './ui';
+import { SECTIONS } from '@/data/profileOptions';
+import type { Section as ClothingSection } from '@/db/types';
+import { clearAge, isAgeError, setDateOfBirth, setManualAge, setSection } from './repo';
+import { labelKey } from './labels';
+import { Chip, ErrorText, FormFooter, parseNumber, type FormProps } from './ui';
 import type { MessageKey } from '@/i18n';
 
 export function AgeForm({ onDone, doneLabel, onSkip }: FormProps) {
@@ -12,10 +15,12 @@ export function AgeForm({ onDone, doneLabel, onSkip }: FormProps) {
   const [dob, setDob] = useState(profile?.dateOfBirth ?? '');
   const [manual, setManual] = useState(profile?.manualAge?.toString() ?? '');
   const [error, setError] = useState<MessageKey | null>(null);
+  const [section, setLocalSection] = useState<ClothingSection>(profile?.section ?? 'any');
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    await setSection(section);
     try {
       if (mode === 'dob') {
         if (dob) await setDateOfBirth(dob);
@@ -31,6 +36,17 @@ export function AgeForm({ onDone, doneLabel, onSkip }: FormProps) {
 
   return (
     <form onSubmit={(e) => void submit(e)} noValidate>
+      <fieldset className="mb-6" data-testid="section-choice">
+        <legend className="text-sm font-semibold text-ink">{t('section.title')}</legend>
+        <p className="mt-1 text-xs text-muted">{t('section.note')}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {SECTIONS.map((s) => (
+            <Chip key={s} pressed={section === s} onClick={() => setLocalSection(s)}>
+              {t(labelKey('section', s))}
+            </Chip>
+          ))}
+        </div>
+      </fieldset>
       <fieldset>
         <legend className="text-sm font-semibold text-ink">{t('age.how')}</legend>
         <div className="mt-2 grid grid-cols-2 gap-2">
