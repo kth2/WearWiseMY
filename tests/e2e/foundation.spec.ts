@@ -38,6 +38,8 @@ test('language and units switch and are remembered', async ({ page }) => {
   await page.getByText('English', { exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Me');
   await page.getByText('Inches (in)').click();
+  // The radio reflects the saved profile, so wait for the write before reloading.
+  await expect(page.getByRole('radio', { name: 'Inches (in)' })).toBeChecked();
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Me');
   await expect(page.getByRole('radio', { name: 'Inches (in)' })).toBeChecked();
