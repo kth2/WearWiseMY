@@ -103,8 +103,11 @@ export function OutfitPanel() {
       {weather.status === 'failed' ? <p className="text-xs text-muted" data-testid="weather-failed">{t('today.weatherFailed')}</p> : null}
       {weather.status === 'off' ? <p className="text-xs text-muted">{t('today.weatherNote')}</p> : null}
 
+      <Link href="/ask/" className="mt-1 inline-block min-h-11 py-3 text-sm text-accent underline" data-testid="ask-link">
+        {t('ask.open')}
+      </Link>
       {outfits.length ? (
-        <ol className="mt-4 space-y-4">
+        <ol className="mt-2 space-y-4">
           {outfits.map((o, i) => (
             <OutfitCard key={o.items.map((x) => x.id).join('-')} outfit={o} index={i} occasion={occ} tt={tt} />
           ))}

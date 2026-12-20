@@ -2,6 +2,7 @@
 
 import { PageHeader } from '@/components/PageHeader';
 import { useI18n } from '@/i18n/I18nProvider';
+import { DataControls } from '@/features/data/DataControls';
 
 export default function PrivacyPage() {
   const { t } = useI18n();
@@ -17,8 +18,11 @@ export default function PrivacyPage() {
           <li>{t('privacy.adult')}</li>
           <li>{t('privacy.noAnalytics')}</li>
           <li>{t('privacy.dob')}</li>
+          <li>{t('privacy.ai')}</li>
         </ul>
       </article>
+      <DataControls />
+      <div className="h-10" />
     </main>
   );
 }
