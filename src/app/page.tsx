@@ -40,6 +40,14 @@ export default function TodayPage() {
 
       <TodayLook />
 
+      <section className="mx-5 mt-4 rounded-xl bg-ink p-5 text-paper" data-testid="recommend-card">
+        <h2 className="font-serif text-xl">{t('recommend.cta')}</h2>
+        <p className="mt-1 text-sm text-paper/80">{t('recommend.ctaHint')}</p>
+        <Link href="/recommend/" className="mt-3 inline-block rounded-full bg-paper px-4 py-2 text-sm text-ink" data-testid="recommend-link">
+          {t('recommend.run')} →
+        </Link>
+      </section>
+
       <OutfitPanel />
 
       {profile && !profile.onboardingDone ? (

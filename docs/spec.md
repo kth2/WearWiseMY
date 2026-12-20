@@ -87,3 +87,9 @@
 - 我的灵感（风格页）：用户自己加图片（Pinterest 截图、自己拍的），可标女装/男装/不分、可填来源链接；图片缩到最长边 1200px 存在 `photos`，记录在 Dexie v4 `myInspiration`。只存手机；导出不含照片时不导出这些记录。
 - AI 认图（`/inspiration/analyze/`，可从灵感页、我的灵感进入）：用户按「分析」才把图片发到自己设定的 AI（Gemini inlineData / Agnes、OpenRouter 用 data URL / Ollama images）。提示只问衣服，答案用 zod 检查：风格必须是 27 个风格之一，单品必须在 catalog 里，颜色/版型不认识就换默认，其余丢掉。店铺链接由 app 自己用 lookShopping 生成。`src/features/ai/lookFromImage.ts`。
 - 只用模拟回复测试过，未用真 key 测试；Agnes 是否允许浏览器直接连（CORS）未确认。
+
+## 为我推荐（2026-12-20）
+
+- 首页卡片 → `/recommend/`：选场合（可补充说明），按「推荐」给 3 套整套搭配，每件用「买这个造型」的店铺搜索链接，可加入购物清单。
+- 有 AI（用户自己的 Gemini / Agnes / OpenRouter / Ollama）：只发 `profileFacts` 里的东西（男/女装、场合、喜欢的风格、喜欢/避开的颜色、版型、预算、补充说明；体型/发型要用户勾选才发，不发「不确定」）。不发出生日期、年龄、尺寸数字、照片。页面可展开看实际发送内容。答案用 zod 检查：风格、单品、颜色、版型必须在 app 的清单里，避开颜色会被换成中性色，少于 2 件的搭配丢掉。`src/features/ai/recommend.ts`。
+- 没 AI 或答案不合格：规则推荐，先挑适合场合的风格，再按资料里的风格，避开不喜欢的颜色。
