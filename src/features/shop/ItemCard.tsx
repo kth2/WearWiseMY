@@ -169,6 +169,11 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
                 </a>
               ) : null;
             })}
+            {RETAILERS.filter((r) => r.officialStore).map((r) => (
+              <a key={`${r.id}-store`} href={r.officialStore!.url} target="_blank" rel="noopener noreferrer" className="min-h-11 py-3 text-xs text-accent underline" data-testid={`store-${r.id}`}>
+                {t('shop.officialStore', { name: r.officialStore!.name })}
+              </a>
+            ))}
           </div>
           <p className="mt-1 text-xs text-muted">{t('shop.platformNote')}</p>
 

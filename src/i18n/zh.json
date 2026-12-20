@@ -406,5 +406,6 @@
   "list.moveDown": "下移",
   "list.wanted": "要买",
   "list.priceError": "请输入有效价格。",
-  "shop.templateLabel": "{section} · {bands} 岁 · {occasions}"
+  "shop.templateLabel": "{section} · {bands} 岁 · {occasions}",
+  "shop.officialStore": "{name} 官方店"
 }

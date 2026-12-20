@@ -2,25 +2,103 @@
   "_note": "Search URL formats. {q} is replaced with the URL-encoded keywords. checked: 'opened' = opened and showed results for the query; 'blockedForBots' = the site blocks automated checks, so it still has to be opened once on a phone.",
   "checkedOn": "2026-12-19",
   "retailers": [
-    { "id": "shopee", "name": "Shopee", "lang": "en", "searchUrl": "https://shopee.com.my/search?keyword={q}", "checked": "blockedForBots" },
-    { "id": "lazada", "name": "Lazada", "lang": "en", "searchUrl": "https://www.lazada.com.my/catalog/?q={q}", "checked": "blockedForBots" },
-    { "id": "taobao", "name": "淘宝 Taobao", "lang": "zh", "searchUrl": "https://s.taobao.com/search?q={q}", "checked": "opened" },
-    { "id": "temu", "name": "Temu", "lang": "en", "searchUrl": "https://www.temu.com/my/search_result.html?search_key={q}", "checked": "blockedForBots" },
-    { "id": "uniqlo", "name": "UNIQLO", "lang": "en", "searchUrl": "https://www.uniqlo.com/my/en/search?q={q}", "checked": "blockedForBots",
+    {
+      "id": "shopee",
+      "name": "Shopee",
+      "lang": "en",
+      "searchUrl": "https://shopee.com.my/search?keyword={q}",
+      "checked": "blockedForBots"
+    },
+    {
+      "id": "lazada",
+      "name": "Lazada",
+      "lang": "en",
+      "searchUrl": "https://www.lazada.com.my/catalog/?q={q}",
+      "checked": "blockedForBots"
+    },
+    {
+      "id": "taobao",
+      "name": "淘宝 Taobao",
+      "lang": "zh",
+      "searchUrl": "https://s.taobao.com/search?q={q}",
+      "checked": "opened"
+    },
+    {
+      "id": "temu",
+      "name": "Temu",
+      "lang": "en",
+      "searchUrl": "https://www.temu.com/my/search_result.html?search_key={q}",
+      "checked": "blockedForBots"
+    },
+    {
+      "id": "uniqlo",
+      "name": "UNIQLO",
+      "lang": "en",
+      "searchUrl": "https://www.uniqlo.com/my/en/search?q={q}",
+      "checked": "blockedForBots",
       "categoryPages": {
-        "menswear": { "tops": "https://www.uniqlo.com/my/en/men/tops", "bottoms": "https://www.uniqlo.com/my/en/men/bottoms", "shirts": "https://www.uniqlo.com/my/en/men/shirts-and-polo-shirts" },
-        "womenswear": { "tops": "https://www.uniqlo.com/my/en/women/tops", "bottoms": "https://www.uniqlo.com/my/en/women/bottoms", "shirts": "https://www.uniqlo.com/my/en/women/tops" }
-      } },
-    { "id": "padini", "name": "Padini", "lang": "en", "searchUrl": "https://www.padini.com/catalogsearch/result/?q={q}", "checked": "opened",
+        "menswear": {
+          "tops": "https://www.uniqlo.com/my/en/men/tops",
+          "bottoms": "https://www.uniqlo.com/my/en/men/bottoms",
+          "shirts": "https://www.uniqlo.com/my/en/men/shirts-and-polo-shirts"
+        },
+        "womenswear": {
+          "tops": "https://www.uniqlo.com/my/en/women/tops",
+          "bottoms": "https://www.uniqlo.com/my/en/women/bottoms",
+          "shirts": "https://www.uniqlo.com/my/en/women/tops"
+        }
+      }
+    },
+    {
+      "id": "padini",
+      "name": "Padini",
+      "lang": "en",
+      "searchUrl": "https://www.padini.com/catalogsearch/result/?q={q}",
+      "checked": "opened",
       "categoryPages": {
-        "menswear": { "tops": "https://www.padini.com/men.html", "bottoms": "https://www.padini.com/men.html", "shirts": "https://www.padini.com/men.html" },
-        "womenswear": { "tops": "https://www.padini.com/women.html", "bottoms": "https://www.padini.com/women.html", "shirts": "https://www.padini.com/women.html" }
-      } },
-    { "id": "hm", "name": "H&M", "lang": "en", "searchUrl": "https://www2.hm.com/en_my/search-results.html?q={q}", "checked": "blockedForBots" }
+        "menswear": {
+          "tops": "https://www.padini.com/men.html",
+          "bottoms": "https://www.padini.com/men.html",
+          "shirts": "https://www.padini.com/men.html"
+        },
+        "womenswear": {
+          "tops": "https://www.padini.com/women.html",
+          "bottoms": "https://www.padini.com/women.html",
+          "shirts": "https://www.padini.com/women.html"
+        }
+      },
+      "officialStore": {
+        "name": "Padini @ Lazada",
+        "url": "https://www.lazada.com.my/shop/padini",
+        "note": "Padini's official store on Lazada, a backup when padini.com does not open on a phone (reported 2026-12-20)."
+      }
+    },
+    {
+      "id": "hm",
+      "name": "H&M",
+      "lang": "en",
+      "searchUrl": "https://www2.hm.com/en_my/search-results.html?q={q}",
+      "checked": "blockedForBots"
+    }
   ],
   "maps": [
-    { "id": "googleMaps", "name": "Google Maps", "url": "https://www.google.com/maps/search/?api=1&query={q}", "checked": "opened" },
-    { "id": "waze", "name": "Waze", "url": "https://waze.com/ul?q={q}", "checked": "fromOfficialDocs" }
+    {
+      "id": "googleMaps",
+      "name": "Google Maps",
+      "url": "https://www.google.com/maps/search/?api=1&query={q}",
+      "checked": "opened"
+    },
+    {
+      "id": "waze",
+      "name": "Waze",
+      "url": "https://waze.com/ul?q={q}",
+      "checked": "fromOfficialDocs"
+    }
   ],
-  "stores": ["UNIQLO", "Padini Concept Store", "Brands Outlet", "H&M"]
+  "stores": [
+    "UNIQLO",
+    "Padini Concept Store",
+    "Brands Outlet",
+    "H&M"
+  ]
 }
