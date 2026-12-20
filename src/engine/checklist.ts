@@ -1,3 +1,4 @@
+import { similarColour } from './rules';
 import type { Template, TemplateItem } from '@/data/templates';
 import { DEFAULT_NEUTRALS } from '@/data/profileOptions';
 import type { AgeBand } from './age';
@@ -72,7 +73,7 @@ export function isOwned(item: TemplateItem, colours: string[], owned: ChecklistI
   return owned.some(
     (o) =>
       o.category === item.catalog &&
-      o.colours.some((c) => colours.includes(c) || (item.colours as string[]).includes(c)) &&
+      o.colours.some((c) => [...colours, ...(item.colours as string[])].some((x) => similarColour(c, x))) &&
       (o.formality === undefined || o.formality === item.formality),
   );
 }

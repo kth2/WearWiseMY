@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { useI18n } from '@/i18n/I18nProvider';
 import { INSPIRATION_SLOTS } from '@/data/inspiration';
+import { OutfitPanel } from '@/features/today/OutfitPanel';
 
 export default function TodayPage() {
   const { t, lang, profile } = useI18n();
@@ -36,9 +37,7 @@ export default function TodayPage() {
         </ul>
       </section>
 
-      <section className="mx-5 mt-6 rounded-xl bg-card p-5">
-        <p className="text-sm text-muted">{t('today.empty')}</p>
-      </section>
+      <OutfitPanel />
 
       {profile && !profile.onboardingDone ? (
         <section className="mx-5 mt-4 rounded-xl border border-line p-5" data-testid="setup-card">
