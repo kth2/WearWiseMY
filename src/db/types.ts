@@ -171,3 +171,12 @@ export interface SearchFeedback {
   query: string;
   createdAt: string;
 }
+
+/** A Pinterest pin or board link the user saved for one inspiration style (1G). Only the link is kept. */
+export interface PinterestLink {
+  id?: number;
+  styleId: string;
+  url: string;
+  kind: 'pin' | 'board';
+  createdAt: string;
+}
