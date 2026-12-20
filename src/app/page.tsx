@@ -1,9 +1,9 @@
 'use client';
 
-/* eslint-disable @next/next/no-img-element -- static export with local SVG fallbacks */
 import Link from 'next/link';
 import { useI18n } from '@/i18n/I18nProvider';
-import { INSPIRATION_SLOTS } from '@/data/inspiration';
+import { homeSlots } from '@/data/inspiration';
+import { InspoImage } from '@/features/inspiration/InspoImage';
 import { OutfitPanel } from '@/features/today/OutfitPanel';
 
 export default function TodayPage() {
@@ -26,11 +26,11 @@ export default function TodayPage() {
           <Link href="/inspiration/" className="text-sm text-accent">{t('today.seeAll')} →</Link>
         </div>
         <ul className="mt-3 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-2" data-testid="inspiration-strip">
-          {INSPIRATION_SLOTS.map((slot) => (
-            <li key={slot.id} className="w-36 shrink-0 snap-start">
-              <Link href="/inspiration/" className="block">
-                <img src={slot.fallbackImage} alt="" className="aspect-[3/4] w-full rounded-md object-cover" />
-                <p className="mt-2 text-xs text-ink">{t(slot.title)}</p>
+          {homeSlots().map(({ style, image }) => (
+            <li key={style.id} className="w-36 shrink-0 snap-start">
+              <Link href={`/inspiration/style/?id=${style.id}`} className="block">
+                <InspoImage image={image} alt={t(style.title)} eager className="aspect-[3/4] w-full rounded-md object-cover" />
+                <p className="mt-2 text-xs text-ink">{t(style.title)}</p>
               </Link>
             </li>
           ))}

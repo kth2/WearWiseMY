@@ -1,0 +1,119 @@
+import { expect, test, type Page } from '@playwright/test';
+
+test.use({ locale: 'zh-CN' });
+
+async function start(page: Page) {
+  await page.goto('/');
+  await page.getByRole('dialog').getByRole('button').click();
+  await expect(page).toHaveURL(/\/onboarding\/$/);
+  await page.getByRole('link', { name: '稍后再填' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今日穿搭');
+}
+
+async function allLoaded(page: Page, selector: string) {
+  await expect
+    .poll(() => page.locator(selector).evaluateAll((imgs) => imgs.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0)))
+    .toBe(true);
+}
+
+test('home strip shows five real photos that open their style', async ({ page }) => {
+  await start(page);
+  const imgs = page.getByTestId('inspiration-strip').locator('img');
+  await expect(imgs).toHaveCount(5);
+  for (const src of await imgs.evaluateAll((els) => els.map((e) => e.getAttribute('src') ?? ''))) expect(src).toMatch(/\/inspiration\/.+\.webp$/);
+  await allLoaded(page, '[data-testid="inspiration-strip"] img');
+  await page.getByTestId('inspiration-strip').getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/inspiration\/style\/\?id=jp-minimal$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('日系极简');
+});
+
+test('inspiration page groups styles by region and filters', async ({ page }) => {
+  await start(page);
+  await page.goto('/inspiration/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('灵感');
+  for (const r of ['jp', 'kr', 'cntw', 'sea', 'general']) await expect(page.getByTestId(`region-${r}`)).toBeVisible();
+  await page.getByRole('button', { name: '韩国', exact: true }).click();
+  await expect(page.getByTestId('region-kr')).toBeVisible();
+  await expect(page.getByTestId('region-jp')).toHaveCount(0);
+  await expect(page.getByTestId('region-kr').getByRole('listitem')).toHaveCount(5);
+  await page.getByRole('button', { name: '男装', exact: true }).click();
+  await expect(page.getByRole('button', { name: '男装', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('style-kr-office').getByRole('link').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('韩系通勤');
+  await expect(page.getByTestId('photo-credit').first()).toContainText('Pexels');
+  await allLoaded(page, '[data-testid="style-photos"] img');
+});
+
+test('credits list every photo with licence and source', async ({ page }) => {
+  await start(page);
+  await page.goto('/inspiration/');
+  await page.getByTestId('credits-link').click();
+  const items = page.getByTestId('credits-list').getByRole('listitem');
+  await expect(items).toHaveCount(59);
+  await expect(items.first()).toContainText('Pexels License');
+  await expect(items.first().getByRole('link', { name: '原图页面' })).toHaveAttribute('href', /^https:\/\/www\.pexels\.com\/photo\//);
+});
+
+test('Pinterest: search link, saved pin, embed only after a tap and only online', async ({ page, context }) => {
+  let scriptRequests = 0;
+  await context.route('https://assets.pinterest.com/js/pinit.js', (route) => {
+    scriptRequests += 1;
+    return route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.PinUtils = { build: function (el) { (el || document).querySelectorAll("a[data-pin-do]").forEach(function (a) { a.setAttribute("data-built", "yes"); }); } };',
+    });
+  });
+  await start(page);
+  await page.goto('/inspiration/style/?id=cn-heritage');
+  const search = page.getByTestId('pinterest-search');
+  await expect(search).toHaveAttribute('href', 'https://www.pinterest.com/search/pins/?q=modern%20chinese%20style%20outfit%20new%20chinese%20style');
+  await expect(search).toHaveAttribute('target', '_blank');
+  await page.getByRole('button', { name: '女装', exact: true }).click();
+  await expect(search).toHaveAttribute('href', /q=women%20modern/);
+
+  const input = page.getByLabel(/贴上 Pinterest/);
+  await input.fill('https://pin.it/abc');
+  await page.getByRole('button', { name: '加入', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('短网址');
+  await input.fill('https://www.pinterest.com/pin/cheongsam--123456789/');
+  await page.getByRole('button', { name: '加入', exact: true }).click();
+  await expect(page.getByTestId('pinterest-link')).toHaveCount(1);
+  await expect(page.getByTestId('pinterest-link').getByRole('link')).toHaveAttribute('href', 'https://www.pinterest.com/pin/123456789/');
+
+  // Nothing is loaded from Pinterest until the user asks.
+  await expect(page.getByTestId('pinterest-embed')).toHaveCount(0);
+  expect(scriptRequests).toBe(0);
+  await page.getByRole('button', { name: /显示 Pinterest 内容/ }).click();
+  await expect(page.getByTestId('pinterest-embed').locator('a[data-pin-do="embedPin"]')).toHaveAttribute('data-built', 'yes');
+  expect(scriptRequests).toBe(1);
+
+  // Offline: the saved link stays, the embed controls are hidden.
+  await page.reload();
+  await context.setOffline(true);
+  await expect(page.getByTestId('pinterest-offline')).toBeVisible();
+  await expect(page.getByRole('button', { name: /显示 Pinterest 内容/ })).toHaveCount(0);
+  await expect(page.getByTestId('pinterest-link')).toHaveCount(1);
+  await context.setOffline(false);
+});
+
+test('photos that cannot load fall back to the local image', async ({ page, context }) => {
+  await start(page);
+  await context.route('**/inspiration/*.webp', (route) => route.abort());
+  await page.goto('/inspiration/style/?id=sporty');
+  await expect(page.locator('[data-testid="style-photos"] img[data-fallback="true"]')).toHaveCount(2);
+  await expect(page.locator('[data-testid="style-photos"] img').first()).toHaveAttribute('src', /\/fallback\/general\.svg$/);
+});
+
+test('home photos still show offline after the first visit', async ({ page, context }) => {
+  await start(page);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await context.setOffline(true);
+  await page.goto('/');
+  await allLoaded(page, '[data-testid="inspiration-strip"] img');
+  await expect(page.locator('[data-testid="inspiration-strip"] img[data-fallback="true"]')).toHaveCount(0);
+  await context.setOffline(false);
+});

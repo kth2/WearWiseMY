@@ -6,7 +6,7 @@ import { acknowledgePrivacy, ensureProfile, setLanguage, setUnits } from '@/db/p
 const EXPECTED_TABLES = [
   'profile', 'measurements', 'referenceGarments', 'fitPrefs', 'stylePrefs', 'colourPrefs', 'occasionPrefs',
   'wardrobeItems', 'photos', 'wearLog', 'outfits', 'outfitFeedback', 'shoppingList', 'aiSettings', 'secrets',
-  'keywordOverrides', 'searchFeedback',
+  'keywordOverrides', 'searchFeedback', 'pinterestLinks',
 ];
 
 let db: WearWiseDB;

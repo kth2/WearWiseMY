@@ -28,6 +28,7 @@ export const EXPORT_TABLES = [
   'aiSettings',
   'keywordOverrides',
   'searchFeedback',
+  'pinterestLinks',
 ] as const;
 export type ExportTable = (typeof EXPORT_TABLES)[number];
 

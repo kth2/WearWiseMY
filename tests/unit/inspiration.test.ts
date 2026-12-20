@@ -1,0 +1,136 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import Dexie from 'dexie';
+import { existsSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { WearWiseDB, setDbForTests } from '@/db/schema';
+import { HOME_COVERS, IMAGES, REGIONS, STYLES, homeSlots, imagesFor, pinterestSearchUrl, styleById } from '@/data/inspiration';
+import { addPinterestLink, linksForStyle, parsePinterestUrl, removePinterestLink } from '@/features/inspiration/pinterest';
+import { EXPORT_TABLES } from '@/features/data/backup';
+import zh from '@/i18n/zh.json';
+import en from '@/i18n/en.json';
+
+const REQUIRED = [
+  'id', 'region', 'style', 'file', 'width', 'height', 'source', 'sourcePage', 'originalImageUrl',
+  'photographer', 'license', 'licenseUrl', 'downloadDate', 'shownAs', 'modelRelease', 'checks',
+] as const;
+const ALLOWED_LICENCES: Record<string, string> = { 'Pexels License': 'https://www.pexels.com/license/' };
+
+describe('image asset registry', () => {
+  it('records every required field for every photo', () => {
+    expect(IMAGES.length).toBeGreaterThanOrEqual(50);
+    for (const img of IMAGES) {
+      for (const k of REQUIRED) expect(img[k], `${img.id}.${k}`).toBeTruthy();
+      expect(img.downloadDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it('uses only licences that allow use in an app', () => {
+    for (const img of IMAGES) {
+      expect(ALLOWED_LICENCES[img.license], img.id).toBe(img.licenseUrl);
+      expect(img.source).toBe('pexels');
+      expect(img.sourcePage).toMatch(/^https:\/\/www\.pexels\.com\/photo\/[a-z0-9-]+-\d+\/$/);
+      expect(img.originalImageUrl).toMatch(/^https:\/\/images\.pexels\.com\/photos\/\d+\//);
+    }
+  });
+
+  it('has only the registry fields, none describing age, ethnicity or body', () => {
+    for (const img of IMAGES) expect(Object.keys(img).sort(), img.id).toEqual([...REQUIRED].sort());
+  });
+
+  it('keeps each photo as a small local file', () => {
+    for (const img of IMAGES) {
+      const f = path.resolve('public', img.file.replace(/^\//, ''));
+      expect(existsSync(f), img.file).toBe(true);
+      expect(statSync(f).size, img.file).toBeLessThan(120_000);
+      expect(img.file).toMatch(/^\/inspiration\/[a-z-]+-\d+\.webp$/);
+    }
+  });
+
+  it('has unique ids and files, no repeated photo', () => {
+    expect(new Set(IMAGES.map((i) => i.id)).size).toBe(IMAGES.length);
+    expect(new Set(IMAGES.map((i) => i.file)).size).toBe(IMAGES.length);
+  });
+});
+
+describe('styles', () => {
+  it('covers the five groups with the requested styles, each with photos', () => {
+    for (const r of REGIONS) expect(STYLES.filter((s) => s.region === r).length, r).toBeGreaterThanOrEqual(4);
+    for (const s of STYLES) expect(imagesFor(s.id).length, s.id).toBeGreaterThanOrEqual(1);
+    for (const img of IMAGES) expect(styleById(img.style)?.region, img.id).toBe(img.region);
+  });
+
+  it('includes photos of women and of men', () => {
+    expect(IMAGES.some((i) => i.shownAs === 'women')).toBe(true);
+    expect(IMAGES.some((i) => i.shownAs === 'men')).toBe(true);
+  });
+
+  it('women/men views keep mixed and unspecified photos', () => {
+    const any = IMAGES.find((i) => i.shownAs === 'unspecified')!;
+    expect(imagesFor(any.style, 'women').map((i) => i.id)).toContain(any.id);
+    expect(imagesFor(any.style, 'men').map((i) => i.id)).toContain(any.id);
+  });
+
+  it('has a title in both languages for every style', () => {
+    for (const s of STYLES) {
+      expect((zh as Record<string, string>)[s.title], s.id).toBeTruthy();
+      expect((en as Record<string, string>)[s.title], s.id).toBeTruthy();
+    }
+  });
+
+  it('home shows one cover per group, mixing women and men', () => {
+    const slots = homeSlots();
+    expect(slots).toHaveLength(HOME_COVERS.length);
+    expect(new Set(slots.map((s) => s.style.region)).size).toBe(5);
+    for (const s of slots) expect(s.image.style).toBe(s.style.id);
+    expect(slots.some((s) => s.image.shownAs === 'men')).toBe(true);
+  });
+
+  it('builds a Pinterest search link without an API', () => {
+    const url = pinterestSearchUrl(styleById('kr-office')!, 'men');
+    expect(url).toBe('https://www.pinterest.com/search/pins/?q=men%20korean%20office%20outfit');
+  });
+});
+
+describe('Pinterest links', () => {
+  it('accepts pins and boards and normalises them', () => {
+    expect(parsePinterestUrl('https://www.pinterest.com/pin/123456789012/')).toEqual({ kind: 'pin', url: 'https://www.pinterest.com/pin/123456789012/' });
+    expect(parsePinterestUrl('pinterest.com/pin/korean-outfit--987654321/')).toEqual({ kind: 'pin', url: 'https://www.pinterest.com/pin/987654321/' });
+    expect(parsePinterestUrl('https://my.pinterest.com/someone/office-looks/?invite=1')).toEqual({ kind: 'board', url: 'https://www.pinterest.com/someone/office-looks/' });
+  });
+
+  it('rejects other links with a reason', () => {
+    expect(parsePinterestUrl('')).toEqual({ error: 'empty' });
+    expect(parsePinterestUrl('https://example.com/pin/123456/')).toEqual({ error: 'notPinterest' });
+    expect(parsePinterestUrl('https://evilpinterest.com/pin/123456/')).toEqual({ error: 'notPinterest' });
+    expect(parsePinterestUrl('https://pin.it/abc')).toEqual({ error: 'shortLink' });
+    expect(parsePinterestUrl('https://www.pinterest.com/search/pins/?q=x')).toEqual({ error: 'notPinOrBoard' });
+    expect(parsePinterestUrl('https://www.pinterest.com/someone/')).toEqual({ error: 'notPinOrBoard' });
+  });
+
+  describe('saved on the device', () => {
+    let db: WearWiseDB;
+    let name: string;
+    beforeEach(async () => {
+      name = `pin-${crypto.randomUUID()}`;
+      db = new WearWiseDB(name);
+      await db.open();
+      setDbForTests(db);
+    });
+    afterEach(async () => {
+      setDbForTests(null);
+      db.close();
+      await Dexie.delete(name);
+    });
+
+    it('adds, refuses duplicates, removes, and is included in exports', async () => {
+      expect(await addPinterestLink('kr-office', 'https://www.pinterest.com/pin/111111/')).toEqual({ kind: 'pin', url: 'https://www.pinterest.com/pin/111111/' });
+      expect(await addPinterestLink('kr-office', 'pinterest.com/pin/111111')).toEqual({ error: 'duplicate' });
+      expect(await addPinterestLink('kr-office', 'https://pin.it/x')).toEqual({ error: 'shortLink' });
+      const links = await linksForStyle('kr-office');
+      expect(links).toHaveLength(1);
+      await removePinterestLink(links[0]!.id!);
+      expect(await linksForStyle('kr-office')).toHaveLength(0);
+      expect(EXPORT_TABLES).toContain('pinterestLinks');
+    });
+  });
+});
