@@ -96,11 +96,17 @@ export function styleById(id: string | null | undefined): InspirationStyle | und
 
 export type Section = 'all' | 'women' | 'men';
 
-/** Photos for one style. 'women'/'men' use only what the source title says; mixed or unspecified photos stay in every view. */
+/**
+ * Photos for one style. The 'women' / 'men' views are strict: only photos labelled for that side,
+ * plus photos that show both ('mixed'). A photo is never used to fill the other side's view.
+ */
 export function imagesFor(styleId: string, section: Section = 'all'): InspirationImage[] {
-  return IMAGES.filter(
-    (img) => img.style === styleId && (section === 'all' || img.shownAs === section || img.shownAs === 'mixed' || img.shownAs === 'unspecified'),
-  );
+  return IMAGES.filter((img) => img.style === styleId && (section === 'all' || img.shownAs === section || img.shownAs === 'mixed'));
+}
+
+/** Which side to show by default: the profile's choice, or everything when it is 'any'. */
+export function sectionFromProfile(profileSection: string | undefined): Section {
+  return profileSection === 'menswear' ? 'men' : profileSection === 'womenswear' ? 'women' : 'all';
 }
 
 export function imageSrc(img: InspirationImage): string {

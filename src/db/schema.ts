@@ -14,6 +14,7 @@ import type {
   KeywordOverride,
   SearchFeedback,
   PinterestLink,
+  MyInspiration,
   ShoppingListItem,
   StylePref,
   WardrobeItem,
@@ -68,6 +69,13 @@ export const SCHEMA_VERSIONS: SchemaVersion[] = [
       pinterestLinks: '++id, styleId, createdAt',
     },
   },
+  {
+    // My inspiration: pictures the user adds to a style (stored in `photos`, device only).
+    version: 4,
+    stores: {
+      myInspiration: '++id, styleId, createdAt',
+    },
+  },
 ];
 
 export class WearWiseDB extends Dexie {
@@ -89,6 +97,7 @@ export class WearWiseDB extends Dexie {
   keywordOverrides!: EntityTable<KeywordOverride, 'itemKey'>;
   searchFeedback!: EntityTable<SearchFeedback, 'id'>;
   pinterestLinks!: EntityTable<PinterestLink, 'id'>;
+  myInspiration!: EntityTable<MyInspiration, 'id'>;
 
   constructor(name: string = DB_NAME, versions: SchemaVersion[] = SCHEMA_VERSIONS) {
     super(name);

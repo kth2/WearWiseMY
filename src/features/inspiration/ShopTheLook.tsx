@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useI18n } from '@/i18n/I18nProvider';
 import { COLOUR_HEX } from '@/data/profileOptions';
-import { LOOKS } from '@/data/looks';
+import { LOOKS, type LookPiece } from '@/data/looks';
 import type { InspirationStyle } from '@/data/inspiration';
 import { labelKey } from '@/features/profile/labels';
 import { latestMeasurements } from '@/features/profile/repo';
@@ -13,8 +13,21 @@ import { addToShoppingList } from '@/features/shop/repo';
 import { getDb } from '@/db/schema';
 import { lookItemKey, pieceLinks, pieceSpec, type LookSection } from '@/engine/lookShopping';
 
-/** "买这个造型": the pieces of a style, each with shop search links and an add-to-list button. */
-export function ShopTheLook({ style, section, onSection }: { style: InspirationStyle; section: LookSection; onSection: (s: LookSection) => void }) {
+/**
+ * "买这个造型": the pieces of a style, each with shop search links and an add-to-list button.
+ * With `pieces` (from AI 认图) those pieces are shown instead of the style's own list.
+ */
+export function ShopTheLook({
+  style,
+  section,
+  onSection,
+  pieces: given,
+}: {
+  style: InspirationStyle;
+  section: LookSection;
+  onSection?: (s: LookSection) => void;
+  pieces?: LookPiece[];
+}) {
   const { t, profile } = useI18n();
   const look = LOOKS[style.id];
   const data = useLiveQuery(async () => ({ latest: await latestMeasurements(), list: await getDb().shoppingList.toArray() }), []);
@@ -24,7 +37,7 @@ export function ShopTheLook({ style, section, onSection }: { style: InspirationS
     if (window.location.hash === '#shop') document.getElementById('shop')?.scrollIntoView();
   }, []);
   if (!look) return null;
-  const pieces = look[section];
+  const pieces = given ?? look[section];
   const latest = Object.fromEntries(Object.entries(data?.latest ?? {}).map(([k, m]) => [k, m!.value]));
   const inList = new Set((data?.list ?? []).filter((i) => i.status === 'wanted').map((i) => i.itemKey));
 
@@ -38,16 +51,18 @@ export function ShopTheLook({ style, section, onSection }: { style: InspirationS
     <section id="shop" className="mx-5 mt-6 scroll-mt-4 rounded-xl bg-card p-4" aria-labelledby="shop-look-heading" data-testid="shop-the-look">
       <p className="eyebrow">{t('look.eyebrow')}</p>
       <h2 id="shop-look-heading" className="font-serif text-xl text-ink">
-        {t('look.title')}
+        {t(given ? 'analyze.shopTitle' : 'look.title')}
       </h2>
-      <p className="mt-1 text-xs text-muted">{t('look.intro')}</p>
-      <div className="mt-3 flex gap-2" role="group" aria-label={t('inspiration.filterSection')}>
-        {(['women', 'men'] as const).map((s) => (
-          <button key={s} type="button" className="chip" aria-pressed={section === s} onClick={() => onSection(s)}>
-            {t(`inspiration.section.${s}`)}
-          </button>
-        ))}
-      </div>
+      <p className="mt-1 text-xs text-muted">{t(given ? 'analyze.shopIntro' : 'look.intro')}</p>
+      {onSection ? (
+        <div className="mt-3 flex gap-2" role="group" aria-label={t('inspiration.filterSection')}>
+          {(['women', 'men'] as const).map((s) => (
+            <button key={s} type="button" className="chip" aria-pressed={section === s} onClick={() => onSection(s)}>
+              {t(`inspiration.section.${s}`)}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <ol className="mt-4 space-y-4">
         {pieces.map((piece, i) => {
           const key = lookItemKey(style.id, section, piece);

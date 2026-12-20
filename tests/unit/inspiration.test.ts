@@ -64,10 +64,20 @@ describe('styles', () => {
     expect(IMAGES.some((i) => i.shownAs === 'men')).toBe(true);
   });
 
-  it('women/men views keep mixed and unspecified photos', () => {
-    const any = IMAGES.find((i) => i.shownAs === 'unspecified')!;
-    expect(imagesFor(any.style, 'women').map((i) => i.id)).toContain(any.id);
-    expect(imagesFor(any.style, 'men').map((i) => i.id)).toContain(any.id);
+  it('every photo is labelled women, men or mixed', () => {
+    for (const i of IMAGES) expect(['women', 'men', 'mixed'], i.id).toContain(i.shownAs);
+  });
+
+  it('the men view never shows a women-only photo, and the women view never shows a men-only photo', () => {
+    for (const s of STYLES) {
+      expect(imagesFor(s.id, 'men').some((i) => i.shownAs === 'women'), s.id).toBe(false);
+      expect(imagesFor(s.id, 'women').some((i) => i.shownAs === 'men'), s.id).toBe(false);
+    }
+  });
+
+  it('almost every style has photos for both women and men', () => {
+    const missing = STYLES.flatMap((s) => (['women', 'men'] as const).filter((x) => imagesFor(s.id, x).length === 0).map((x) => `${s.id}:${x}`));
+    expect(missing.length).toBeLessThanOrEqual(3);
   });
 
   it('has a title in both languages for every style', () => {

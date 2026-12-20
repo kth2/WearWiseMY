@@ -180,3 +180,14 @@ export interface PinterestLink {
   kind: 'pin' | 'board' | 'short';
   createdAt: string;
 }
+
+/** A picture the user added to an inspiration style ("我的灵感"), e.g. a Pinterest screenshot. Device only. */
+export interface MyInspiration {
+  id?: number;
+  styleId: string;
+  photoId: number;
+  section: 'women' | 'men' | 'any';
+  /** Optional page the picture came from (e.g. the Pinterest pin), so the user can find it again. */
+  link?: string;
+  createdAt: string;
+}

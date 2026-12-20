@@ -5,10 +5,10 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useI18n } from '@/i18n/I18nProvider';
 import { LOOKS, lookCandidates, lookOfTheDay } from '@/data/looks';
-import { coverFor, imagesFor, styleById } from '@/data/inspiration';
+import { imagesFor, styleById } from '@/data/inspiration';
 import { getStyles } from '@/features/profile/repo';
 import { labelKey } from '@/features/profile/labels';
-import { InspoImage } from '@/features/inspiration/InspoImage';
+import { FallbackCover, InspoImage } from '@/features/inspiration/InspoImage';
 
 /** Today's look to buy: picked from the styles in the user's profile, linked straight to the shops. */
 export function TodayLook() {
@@ -24,13 +24,17 @@ export function TodayLook() {
   // "Any" section: show the side that has a matching photo, so the picture and the pieces agree.
   const hasWomen = imagesFor(styleId, 'women').some((i) => i.shownAs === 'women');
   const section = profile.section === 'menswear' ? 'men' : profile.section === 'womenswear' || hasWomen ? 'women' : 'men';
-  const cover = imagesFor(styleId, section)[0] ?? coverFor(styleId);
+  const cover = imagesFor(styleId, section)[0];
   const pieces = look[section];
 
   return (
     <section className="mx-5 mt-6 overflow-hidden rounded-xl bg-card" aria-labelledby="today-look-heading" data-testid="today-look">
       <div className="flex gap-4 p-4">
-        {cover ? <InspoImage image={cover} alt={t(style.title)} className="h-36 w-28 shrink-0 rounded-md object-cover" /> : null}
+        {cover ? (
+          <InspoImage image={cover} alt={t(style.title)} className="h-36 w-28 shrink-0 rounded-md object-cover" />
+        ) : (
+          <FallbackCover region={style.region} alt={t(style.title)} className="h-36 w-28 shrink-0 rounded-md object-cover" />
+        )}
         <div className="min-w-0">
           <p className="eyebrow">
             {t(styles.length ? 'todayLook.fromStyles' : 'todayLook.eyebrow')} · {t(`inspiration.section.${section}`)}
