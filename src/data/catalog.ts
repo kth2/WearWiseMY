@@ -47,6 +47,17 @@ export const CATALOG = {
   ring: { sizeKind: 'none', words: { zh: '戒指', en: 'ring' } },
   bracelet: { sizeKind: 'none', words: { zh: '手链', en: 'bracelet' } },
   glasses: { sizeKind: 'none', words: { zh: '眼镜框', en: 'glasses frame' } },
+  // Added for shop-the-look (after 1G).
+  blazer: { fitCategory: 'outerwear', sizeKind: 'top', words: { zh: '西装外套', en: 'blazer' }, uniqlo: 'tops' },
+  wideTrousers: { fitCategory: 'trousers', sizeKind: 'bottom', words: { zh: '阔腿裤', en: 'wide leg trousers' }, uniqlo: 'bottoms' },
+  hoodie: { fitCategory: 'top', sizeKind: 'top', words: { zh: '连帽卫衣', en: 'hoodie' }, uniqlo: 'tops' },
+  graphicTee: { fitCategory: 'tshirt', sizeKind: 'top', words: { zh: '印花T恤', en: 'graphic t-shirt' }, uniqlo: 'tops' },
+  mandarinTop: { fitCategory: 'shirt', sizeKind: 'top', words: { zh: '新中式盘扣上衣', en: 'mandarin collar top' }, uniqlo: 'shirts' },
+  cheongsam: { fitCategory: 'top', sizeKind: 'dress', words: { zh: '改良旗袍连衣裙', en: 'modern cheongsam dress' } },
+  batikShirt: { fitCategory: 'shirt', sizeKind: 'top', words: { zh: '蜡染印花衬衫', en: 'batik shirt' }, uniqlo: 'shirts' },
+  maxiDress: { fitCategory: 'top', sizeKind: 'dress', words: { zh: '长款连衣裙', en: 'maxi dress' } },
+  maxiSkirt: { fitCategory: 'skirt', sizeKind: 'bottom', words: { zh: '长半身裙', en: 'maxi skirt' }, uniqlo: 'bottoms' },
+  tunic: { fitCategory: 'top', sizeKind: 'top', words: { zh: '长款上衣', en: 'long tunic top' }, uniqlo: 'tops' },
 } satisfies Record<string, CatalogEntry>;
 
 export type CatalogId = keyof typeof CATALOG;

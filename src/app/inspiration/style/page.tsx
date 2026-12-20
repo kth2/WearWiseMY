@@ -9,14 +9,17 @@ import type { MessageKey } from '@/i18n';
 import { REGION_LABEL, imagesFor, styleById, type Section } from '@/data/inspiration';
 import { InspoImage } from '@/features/inspiration/InspoImage';
 import { PinterestPanel } from '@/features/inspiration/PinterestPanel';
+import { ShopTheLook } from '@/features/inspiration/ShopTheLook';
 
 const SECTIONS: Section[] = ['all', 'women', 'men'];
 
 function StyleView() {
-  const { t } = useI18n();
+  const { t, profile } = useI18n();
   const params = useSearchParams();
   const style = styleById(params.get('id'));
-  const [section, setSection] = useState<Section>('all');
+  const fromUrl = params.get('s');
+  const [section, setSection] = useState<Section>(fromUrl === 'women' || fromUrl === 'men' ? fromUrl : 'all');
+  const lookSection = section === 'all' ? (profile?.section === 'menswear' ? 'men' : 'women') : section;
 
   if (!style) {
     return (
@@ -55,6 +58,7 @@ function StyleView() {
           </li>
         ))}
       </ul>
+      <ShopTheLook style={style} section={lookSection} onSection={setSection} />
       <PinterestPanel style={style} section={section} />
       <p className="mx-5 mt-4 mb-6 text-xs text-muted">
         <Link href="/inspiration/credits/" className="text-accent">
