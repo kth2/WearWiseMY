@@ -1,5 +1,6 @@
 'use client';
 
+import { ShopLink } from './ShopLink';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -149,17 +150,15 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
           <p className="mt-4 text-xs font-semibold text-ink">{t('shop.search')}</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {RETAILERS.map((r) => (
-              <a
+              <ShopLink
                 key={r.id}
                 href={searchUrl(r, r.lang === 'zh' ? kw.zh : kw.en)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setLastRetailer(r.id)}
+                onOpen={() => setLastRetailer(r.id)}
                 className="flex min-h-11 items-center justify-center rounded-full bg-ink px-3 text-sm text-paper"
-                data-testid={`link-${r.id}`}
+                testId={`link-${r.id}`}
               >
                 {r.name}
-              </a>
+              </ShopLink>
             ))}
           </div>
           <div className="mt-2 flex flex-wrap gap-x-3">

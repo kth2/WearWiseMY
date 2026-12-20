@@ -11,6 +11,7 @@ import { labelKey } from '@/features/profile/labels';
 import { latestMeasurements } from '@/features/profile/repo';
 import { addToShoppingList } from '@/features/shop/repo';
 import { getDb } from '@/db/schema';
+import { ShopLink } from '@/features/shop/ShopLink';
 import { lookItemKey, pieceLinks, pieceSpec, type LookSection } from '@/engine/lookShopping';
 
 /**
@@ -87,16 +88,9 @@ export function ShopTheLook({
               </div>
               <div className="mt-2 flex flex-wrap gap-2">
                 {links.map((l) => (
-                  <a
-                    key={l.retailer.id}
-                    href={l.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="chip"
-                    data-testid={`look-link-${l.retailer.id}`}
-                  >
+                  <ShopLink key={l.retailer.id} href={l.url} className="chip" testId={`look-link-${l.retailer.id}`}>
                     {l.retailer.name} ↗
-                  </a>
+                  </ShopLink>
                 ))}
               </div>
               {links.some((l) => l.fallback) ? (
