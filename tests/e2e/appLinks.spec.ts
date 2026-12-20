@@ -12,5 +12,6 @@ test('on Android, Taobao links open the Taobao app with the website as fallback;
   await page.goto('/inspiration/style/?id=tokyo-street&s=women');
   const taobao = page.getByTestId('shop-the-look').getByTestId('look-link-taobao').first();
   await expect(taobao).toHaveAttribute('href', /^intent:\/\/s\.taobao\.com\?q=.+#Intent;scheme=taobao;package=com\.taobao\.taobao;S\.browser_fallback_url=https%3A%2F%2Fs\.taobao\.com%2Fsearch%3Fq%3D.+;end$/);
+  await expect(page.getByTestId('shop-the-look').getByTestId('look-link-pinduoduo').first()).toHaveAttribute('href', /^intent:\/\/com\.xunmeng\.pinduoduo\/search_result\.html\?search_key=.+#Intent;scheme=pinduoduo;package=com\.xunmeng\.pinduoduo;/);
   await expect(page.getByTestId('shop-the-look').getByTestId('look-link-shopee').first()).toHaveAttribute('href', /^https:\/\/shopee\.com\.my\/search/);
 });

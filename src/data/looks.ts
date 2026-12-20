@@ -40,31 +40,31 @@ export const LOOKS: Record<string, Look> = {
   'tokyo-street': {
     women: ps('graphicTee:black:oversized:cotton', 'maxiSkirt:black:relaxed:polyester', 'whiteSneakers:white:regular:canvas', 'toteBag:black:regular:canvas'),
     men: ps('overshirt:black:oversized:cotton', 'tshirt:white:relaxed:cotton', 'wideTrousers:black:relaxed:cotton', 'whiteSneakers:white:regular:canvas'),
-    shops: ['uniqlo', 'shopee', 'taobao', 'hm'],
+    shops: ['uniqlo', 'shopee', 'taobao', 'pinduoduo', 'hm'],
     marketWords: { zh: '日系街头', en: 'japanese streetwear' },
   },
   harajuku: {
     women: ps('graphicTee:pink:oversized:cotton', 'midiSkirt:black:regular:polyester', 'sportShoes:white:regular:canvas', 'backpack:black:regular:canvas'),
     men: ps('hoodie:purple:oversized:cotton', 'joggers:black:relaxed:cotton', 'sportShoes:white:regular:canvas', 'cap:black:regular:cotton'),
-    shops: ['shopee', 'taobao', 'temu', 'hm'],
+    shops: ['shopee', 'taobao', 'pinduoduo', 'temu', 'hm'],
     marketWords: { zh: '原宿风', en: 'harajuku style' },
   },
   'jp-minimal': {
     women: ps('tshirt:white:relaxed:cotton', 'wideTrousers:black:relaxed:linen', 'cardigan:beige:relaxed:cotton', 'flats:black:regular:leather'),
     men: ps('tshirt:black:relaxed:cotton', 'wideTrousers:black:relaxed:cotton', 'overshirt:grey:relaxed:linen', 'whiteSneakers:white:regular:leather'),
-    shops: ['uniqlo', 'padini', 'shopee', 'taobao'],
+    shops: ['uniqlo', 'padini', 'shopee', 'taobao', 'pinduoduo'],
     marketWords: JP,
   },
   'jp-casual': {
     women: ps('blouse:beige:relaxed:cotton', 'wideTrousers:khaki:relaxed:cotton', 'whiteSneakers:white:regular:canvas', 'toteBag:beige:regular:canvas'),
     men: ps('overshirt:olive:relaxed:cotton', 'tshirt:white:regular:cotton', 'chino:beige:relaxed:cotton', 'whiteSneakers:white:regular:canvas'),
-    shops: ['uniqlo', 'padini', 'shopee', 'taobao'],
+    shops: ['uniqlo', 'padini', 'shopee', 'taobao', 'pinduoduo'],
     marketWords: JP,
   },
   'jp-avant-garde': {
     women: ps('blouse:white:oversized:cotton', 'maxiSkirt:black:relaxed:polyester', 'lowHeels:black:regular:leather', 'earrings:black:regular:leather'),
     men: ps('overshirt:black:oversized:cotton', 'wideTrousers:black:oversized:cotton', 'dressShoes:black:regular:leather', 'necklace:black:regular:leather'),
-    shops: ['taobao', 'shopee', 'hm'],
+    shops: ['taobao', 'pinduoduo', 'shopee', 'hm'],
     marketWords: { zh: '暗黑系 设计感', en: 'avant garde' },
   },
   'jp-office': {
@@ -77,19 +77,19 @@ export const LOOKS: Record<string, Look> = {
   'kr-minimal': {
     women: ps('tshirt:white:regular:cotton', 'jeans:lightBlue:relaxed:denim', 'whiteSneakers:white:regular:leather', 'toteBag:black:regular:canvas'),
     men: ps('oxfordShirt:black:relaxed:cotton', 'chino:white:relaxed:cotton', 'whiteSneakers:white:regular:leather', 'watch:black:regular:leather'),
-    shops: ['uniqlo', 'shopee', 'hm', 'taobao'],
+    shops: ['uniqlo', 'shopee', 'hm', 'taobao', 'pinduoduo'],
     marketWords: KR,
   },
   'kr-smart-casual': {
     women: ps('blazer:navy:relaxed:polyester', 'blouse:white:regular:polyester', 'midiSkirt:navy:regular:polyester', 'loafers:black:regular:leather'),
     men: ps('blazer:grey:relaxed:polyester', 'polo:navy:regular:cotton', 'trousers:grey:relaxed:polyester', 'loafers:black:regular:leather'),
-    shops: ['shopee', 'uniqlo', 'hm', 'taobao'],
+    shops: ['shopee', 'uniqlo', 'hm', 'taobao', 'pinduoduo'],
     marketWords: KR,
   },
   'kr-street': {
     women: ps('hoodie:white:oversized:cotton', 'wideTrousers:grey:relaxed:cotton', 'sportShoes:white:regular:canvas', 'cap:white:regular:cotton'),
     men: ps('hoodie:navy:oversized:cotton', 'jeans:black:relaxed:denim', 'sportShoes:white:regular:canvas', 'backpack:black:regular:canvas'),
-    shops: ['shopee', 'taobao', 'hm', 'uniqlo'],
+    shops: ['shopee', 'taobao', 'pinduoduo', 'hm', 'uniqlo'],
     marketWords: { zh: '韩系街头', en: 'korean streetwear' },
   },
   'kr-office': {
@@ -101,32 +101,32 @@ export const LOOKS: Record<string, Look> = {
   'kr-casual': {
     women: ps('oxfordShirt:lightBlue:oversized:cotton', 'wideTrousers:white:relaxed:cotton', 'loafers:black:regular:leather', 'toteBag:beige:regular:canvas'),
     men: ps('cardigan:grey:relaxed:cotton', 'tshirt:white:regular:cotton', 'jeans:blue:relaxed:denim', 'whiteSneakers:white:regular:canvas'),
-    shops: ['shopee', 'uniqlo', 'hm', 'taobao'],
+    shops: ['shopee', 'uniqlo', 'hm', 'taobao', 'pinduoduo'],
     marketWords: KR,
   },
   // China · Taiwan
   'cn-contemporary': {
     women: ps('lightJacket:beige:relaxed:cotton', 'tshirt:white:regular:cotton', 'shorts:lightBlue:regular:denim', 'loafers:black:regular:leather'),
     men: ps('lightJacket:black:relaxed:polyester', 'tshirt:white:regular:cotton', 'trousers:black:relaxed:polyester', 'whiteSneakers:white:regular:leather'),
-    shops: ['taobao', 'shopee', 'uniqlo', 'padini'],
+    shops: ['taobao', 'pinduoduo', 'shopee', 'uniqlo', 'padini'],
     marketWords: { zh: '高级感', en: 'chic' },
   },
   'cn-street': {
     women: ps('mandarinTop:navy:relaxed:cotton', 'wideTrousers:navy:relaxed:cotton', 'sportShoes:white:regular:canvas', 'cap:black:regular:cotton'),
     men: ps('lightJacket:purple:oversized:polyester', 'graphicTee:black:oversized:cotton', 'joggers:black:relaxed:cotton', 'sportShoes:white:regular:canvas'),
-    shops: ['taobao', 'shopee', 'temu'],
+    shops: ['taobao', 'pinduoduo', 'shopee', 'temu'],
     marketWords: { zh: '国潮', en: 'streetwear' },
   },
   'cn-elegant': {
     women: ps('cheongsam:lightBlue:slim:polyester', 'lowHeels:white:regular:leather', 'earrings:white:regular:leather', 'necklace:white:regular:leather'),
     men: ps('mandarinTop:white:regular:linen', 'trousers:black:regular:polyester', 'loafers:black:regular:leather', 'watch:brown:regular:leather'),
-    shops: ['taobao', 'shopee', 'lazada'],
+    shops: ['taobao', 'pinduoduo', 'shopee', 'lazada'],
     marketWords: CN,
   },
   'cn-heritage': {
     women: ps('mandarinTop:green:regular:linen', 'maxiSkirt:white:relaxed:linen', 'flats:black:regular:leather', 'bracelet:green:regular:leather'),
     men: ps('mandarinTop:black:relaxed:linen', 'wideTrousers:black:relaxed:linen', 'loafers:black:regular:leather', 'bracelet:brown:regular:leather'),
-    shops: ['taobao', 'shopee', 'lazada'],
+    shops: ['taobao', 'pinduoduo', 'shopee', 'lazada'],
     marketWords: CN,
   },
   // Southeast Asia

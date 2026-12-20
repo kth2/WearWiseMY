@@ -17,7 +17,7 @@ export function pieceQuery(piece: LookPiece, section: LookSection, retailer: Ret
   const lang = retailer.lang;
   const entry = CATALOG[piece.catalog];
   const accessory = entry.sizeKind === 'none';
-  const gender = accessory && retailer.id !== 'taobao' ? undefined : GENDER_WORDS[toSection(section)][lang];
+  const gender = accessory && retailer.lang !== 'zh' ? undefined : GENDER_WORDS[toSection(section)][lang];
   const category = entry.words[lang];
   const colour = COLOUR_WORDS[piece.colour]?.[lang];
   const fit = !accessory && (piece.fit === 'oversized' || piece.fit === 'slim' || piece.fit === 'relaxed') ? FIT_WORDS[piece.fit]?.[lang] : undefined;

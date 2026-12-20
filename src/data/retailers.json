@@ -24,6 +24,13 @@
       "checked": "opened"
     },
     {
+      "id": "pinduoduo",
+      "name": "拼多多 Pinduoduo",
+      "lang": "zh",
+      "searchUrl": "https://mobile.yangkeduo.com/search_result.html?search_key={q}",
+      "checked": "notChecked"
+    },
+    {
       "id": "temu",
       "name": "Temu",
       "lang": "en",

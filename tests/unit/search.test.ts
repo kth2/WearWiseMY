@@ -43,7 +43,7 @@ describe('search links', () => {
   });
 
   it('uses Chinese only for Taobao', () => {
-    expect(RETAILERS.filter((r) => r.lang === 'zh').map((r) => r.id)).toEqual(['taobao']);
+    expect(RETAILERS.filter((r) => r.lang === 'zh').map((r) => r.id)).toEqual(['taobao', 'pinduoduo']);
   });
 
   it('brand category pages as fallback', () => {
