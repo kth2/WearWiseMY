@@ -54,6 +54,10 @@ describe('search links', () => {
     expect(categoryPage(by('uniqlo'), 'belt', 'menswear')).toBeNull();
   });
 
+  it('Padini has a Lazada official store as a backup link', () => {
+    expect(by('padini').officialStore?.url).toBe('https://www.lazada.com.my/shop/padini');
+  });
+
   it('map links for nearby stores', () => {
     expect(MAPS.map((m) => m.id)).toEqual(['googleMaps', 'waze']);
     expect(fillUrl(MAPS[0]!.url, 'UNIQLO near me')).toBe('https://www.google.com/maps/search/?api=1&query=UNIQLO%20near%20me');

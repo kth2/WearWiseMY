@@ -406,5 +406,6 @@
   "list.moveDown": "Move down",
   "list.wanted": "To buy",
   "list.priceError": "Please enter a valid price.",
-  "shop.templateLabel": "{section} · ages {bands} · {occasions}"
+  "shop.templateLabel": "{section} · ages {bands} · {occasions}",
+  "shop.officialStore": "{name} official store"
 }

@@ -46,6 +46,8 @@ export interface Retailer {
   searchUrl: string;
   checked: string;
   categoryPages?: Partial<Record<'menswear' | 'womenswear', Partial<Record<'tops' | 'bottoms' | 'shirts', string>>>>;
+  /** The brand's official store on a marketplace, as a backup link. */
+  officialStore?: { name: string; url: string };
 }
 
 export const RETAILERS = retailersData.retailers as Retailer[];

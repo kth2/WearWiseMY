@@ -46,6 +46,7 @@ test('basic wardrobe list with reasons, sizes and search links', async ({ page }
   await expect(chino.getByTestId('link-shopee')).toHaveAttribute('href', 'https://shopee.com.my/search?keyword=men%20straight%20chino%20khaki%20stretch%20cotton');
   await expect(chino.getByTestId('link-shopee')).toHaveAttribute('target', '_blank');
   await expect(chino.getByTestId('category-uniqlo')).toHaveAttribute('href', 'https://www.uniqlo.com/my/en/men/bottoms');
+  await expect(chino.getByTestId('store-padini')).toHaveAttribute('href', 'https://www.lazada.com.my/shop/padini');
 
   // Broaden search, twice.
   await chino.getByRole('button', { name: '放宽搜索' }).click();
