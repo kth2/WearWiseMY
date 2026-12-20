@@ -49,7 +49,7 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
   }
 
   async function wrong() {
-    await addSearchFeedback(row.itemKey, lastRetailer, lastRetailer === 'taobao' ? kw.zh : kw.en);
+    await addSearchFeedback(row.itemKey, lastRetailer, RETAILERS.find((r) => r.id === lastRetailer)?.lang === 'zh' ? kw.zh : kw.en);
     await relax();
     setNote('shop.wrongThanks');
   }

@@ -40,7 +40,7 @@ export function ShopLink({
   }
 
   return (
-    <a href={link.href} target="_blank" rel="noopener noreferrer" onClick={onClick} className={className} data-testid={testId} data-app={link.href !== href || link.tryApp ? 'taobao' : undefined}>
+    <a href={link.href} target="_blank" rel="noopener noreferrer" onClick={onClick} className={className} data-testid={testId} data-app={link.app}>
       {children}
     </a>
   );

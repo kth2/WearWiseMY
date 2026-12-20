@@ -1,8 +1,8 @@
 /**
  * Open a shop's own phone app instead of its website where we know how.
- * Shopee and Lazada already do this by themselves (their links are app links). Taobao's search
- * page is not, so on a phone we build Taobao's own app address (taobao://), with the website as
- * the fallback when the app is not installed.
+ * Shopee and Lazada already do this by themselves (their links are app links). Taobao's and
+ * Pinduoduo's search pages are not, so on a phone we build the app's own address, with the
+ * website as the fallback when the app is not installed.
  */
 
 export type Platform = 'android' | 'ios' | 'other';
@@ -15,6 +15,29 @@ export function detectPlatform(ua: string, maxTouchPoints = 0): Platform {
   return 'other';
 }
 
+interface AppRule {
+  app: 'taobao' | 'pinduoduo';
+  host: string;
+  param: string;
+  scheme: string;
+  androidPackage: string;
+  /** The app address after "scheme://", for a search word already encoded. */
+  path: (q: string) => string;
+}
+
+/** App addresses from public URL-scheme lists; Taobao confirmed on the user's Android phone (2026-12-20). */
+export const APP_RULES: AppRule[] = [
+  { app: 'taobao', host: 's.taobao.com', param: 'q', scheme: 'taobao', androidPackage: 'com.taobao.taobao', path: (q) => `s.taobao.com?q=${q}` },
+  {
+    app: 'pinduoduo',
+    host: 'mobile.yangkeduo.com',
+    param: 'search_key',
+    scheme: 'pinduoduo',
+    androidPackage: 'com.xunmeng.pinduoduo',
+    path: (q) => `com.xunmeng.pinduoduo/search_result.html?search_key=${q}`,
+  },
+];
+
 export const TAOBAO_ANDROID_PACKAGE = 'com.taobao.taobao';
 
 export interface AppLink {
@@ -22,29 +45,37 @@ export interface AppLink {
   href: string;
   /** iPhone: the app address to try first; the website opens if nothing happens. */
   tryApp?: string;
+  /** Which app the link opens, if any. */
+  app?: AppRule['app'];
 }
 
-/** The app address for a Taobao search link, or null for any other link. */
-export function taobaoAppPath(webUrl: string): string | null {
+/** The app rule and the app path (after "scheme://") for a shop search link, or null for any other link. */
+export function appTarget(webUrl: string): { rule: AppRule; path: string } | null {
   let u: URL;
   try {
     u = new URL(webUrl);
   } catch {
     return null;
   }
-  if (u.hostname !== 's.taobao.com') return null;
-  const q = u.searchParams.get('q');
-  return q ? `s.taobao.com?q=${encodeURIComponent(q)}` : null;
+  const rule = APP_RULES.find((r) => r.host === u.hostname);
+  const q = rule ? u.searchParams.get(rule.param) : null;
+  return rule && q ? { rule, path: rule.path(encodeURIComponent(q)) } : null;
+}
+
+export function taobaoAppPath(webUrl: string): string | null {
+  const t = appTarget(webUrl);
+  return t?.rule.app === 'taobao' ? t.path : null;
 }
 
 export function appLink(webUrl: string, platform: Platform): AppLink {
-  const path = taobaoAppPath(webUrl);
-  if (!path || platform === 'other') return { href: webUrl };
+  const t = appTarget(webUrl);
+  if (!t || platform === 'other') return { href: webUrl };
   if (platform === 'android') {
-    // Chrome opens the Taobao app if installed, otherwise the fallback website.
+    // Chrome opens the app if installed, otherwise the fallback website.
     return {
-      href: `intent://${path}#Intent;scheme=taobao;package=${TAOBAO_ANDROID_PACKAGE};S.browser_fallback_url=${encodeURIComponent(webUrl)};end`,
+      href: `intent://${t.path}#Intent;scheme=${t.rule.scheme};package=${t.rule.androidPackage};S.browser_fallback_url=${encodeURIComponent(webUrl)};end`,
+      app: t.rule.app,
     };
   }
-  return { href: webUrl, tryApp: `taobao://${path}` };
+  return { href: webUrl, tryApp: `${t.rule.scheme}://${t.path}`, app: t.rule.app };
 }
