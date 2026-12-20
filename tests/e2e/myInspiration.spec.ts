@@ -112,6 +112,7 @@ test('AI settings: find available models and pick one (Agnes mocked)', async ({ 
   await page.getByTestId('ai-model-option').click();
   await expect(page.getByTestId('ai-model')).toHaveValue('agnes-2.0-flash');
   await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByTestId('ai-status')).toHaveText('已保存。');
   await page.reload();
   await expect(page.getByTestId('ai-model')).toHaveValue('agnes-2.0-flash');
 });
