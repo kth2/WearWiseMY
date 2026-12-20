@@ -59,7 +59,7 @@
 ## 1F 范围
 
 - 资料（`我的资料 › 隐私`）：一键导出全部资料为 JSON（照片可选，以 base64 存）；导入恢复（检查是不是本 App 的文件、版本不能比 App 新；取代现有资料，保留本机 API key）；一键删除全部资料（二次确认，连 AI 设定和 key 一起删）。`src/features/data/backup.ts`。API key 存在 `secrets` 表，导出永远不包含。
-- 可选 AI（`我的资料 › AI 设定`）：Google Gemini（默认 `gemini-flash-latest`）、OpenRouter（默认免费路由 `openrouter/free`）、Ollama（默认 `llama3.2`，地址可改）。统一接口 `src/features/ai/providers.ts`，“测试连接”按钮。key 只存本机，有共用手机提示。
+- 可选 AI（`我的资料 › AI 设定`）：Google Gemini（默认 `gemini-flash-latest`）、Agnes AI（默认 `agnes-2.5-flash`，免费 key，OpenAI 兼容，2026-12-20 加入）、OpenRouter（默认免费路由 `openrouter/free`）、Ollama（默认 `llama3.2`，地址可改）。统一接口 `src/features/ai/providers.ts`，“测试连接”按钮。key 只存本机，有共用手机提示。
 - 问 AI（`/ask/`，今天页面有入口）：AI 把问题转成 `{occasion, aircon}`（zod 验证）→ 规则引擎只用衣橱里的衣服出搭配 → AI 用口语解释（`{reply}`，zod 验证）。任何一步失败都退回关键词规则和纯规则结果。只发问题文字和搭配结果（单品名称、规则、分数），不发出生日期、年龄、身体尺寸、照片。对话不保存。
 - 离线：service worker 预缓存全部页面，离线能打开衣橱、今天、资料页面并读取本机资料。
 - 受阻 / 部分实现：Ollama 在 https 网页上通常被浏览器挡住（混合内容、需要 OLLAMA_ORIGINS），手机上一般用不了。照片识别品类和颜色（规格里的“可选”）这一版没做。
@@ -79,3 +79,11 @@
 - 风格页的「买这个造型」：每件单品都有各店的搜索链接。品牌官网的搜索词保持简短，购物平台会加上风格词，例如 japanese style、韩系。UNIQLO 和 Padini 另有分类页可备用。每件单品都可以加入购物清单，尺码建议按你的身材数据计算。
 - 首页「今天」：按资料里选的风格，每天推荐一个造型，可以「换一个」，点「去买这个造型」直接跳到购物部分。没选风格时，用亚洲风格加热带风格的默认清单。
 - 只生成搜索链接，不读取店家资料，所以不会指定某一件具体商品。
+
+## 男装/女装筛选、我的灵感、AI 认图（2026-12-20）
+
+- 每张图库照片都标为 women / men / mixed（来源标题或照片里的服装款式；不推测年龄、族裔、身材）。新增 27 张 Pexels 照片补齐男装和几种女装，共 86 张。
+- 「男装」只显示 men + mixed，「女装」只显示 women + mixed；没有就显示地区备用图和「暂无这一类照片」，不拿另一类补位。灵感页和风格页默认跟随资料里的男/女装设定。原宿男装、中式优雅男装暂无照片。
+- 我的灵感（风格页）：用户自己加图片（Pinterest 截图、自己拍的），可标女装/男装/不分、可填来源链接；图片缩到最长边 1200px 存在 `photos`，记录在 Dexie v4 `myInspiration`。只存手机；导出不含照片时不导出这些记录。
+- AI 认图（`/inspiration/analyze/`，可从灵感页、我的灵感进入）：用户按「分析」才把图片发到自己设定的 AI（Gemini inlineData / Agnes、OpenRouter 用 data URL / Ollama images）。提示只问衣服，答案用 zod 检查：风格必须是 27 个风格之一，单品必须在 catalog 里，颜色/版型不认识就换默认，其余丢掉。店铺链接由 app 自己用 lookShopping 生成。`src/features/ai/lookFromImage.ts`。
+- 只用模拟回复测试过，未用真 key 测试；Agnes 是否允许浏览器直接连（CORS）未确认。

@@ -15,7 +15,8 @@
 ## 选图规则
 
 - 每张都人工看过：没有以品牌标志为主体的画面（例如招牌、印着大商标的衣服都排除），没有杂志页面。
-- 男女、不同年纪都有；但「女装 / 男装」只按来源页标题里的字（woman、man、couple 等）分类，标题没写就是 unspecified，两边都显示。
+- 男女、不同年纪都有。「女装 / 男装」按来源页标题里的字（woman、man、couple 等）分类；标题没写时，按照片里穿的衣服（男装或女装款式）标注。绝不推测年龄、族裔或身材。
+- 选「男装」只显示 men 和 mixed 的照片，选「女装」只显示 women 和 mixed；某个风格没有那一类照片时显示地区备用图，不拿另一类照片补位。
 - App 不会从照片推断任何人的年龄、种族或身材，登记表也没有这些字段。
 - 街拍照片的模特授权（model release）来源没有写明，登记为 `not-stated`。Pexels 的条款要求不把人放在负面情境，我们只用于风格展示。
 
@@ -29,7 +30,7 @@
 - `photographer`：来源页写的摄影师名字
 - `license`、`licenseUrl`：授权名称和条款网址
 - `downloadDate`：下载日期
-- `shownAs`：来源标题写的 women / men / mixed / unspecified
+- `shownAs`：women / men / mixed（来源标题或照片里的服装款式）
 - `modelRelease`、`checks`：模特授权情况和人工检查记录
 
 单元测试 `tests/unit/inspiration.test.ts` 会检查每条字段齐全、授权在允许名单里、文件存在且够小、没有多余字段。

@@ -49,7 +49,7 @@ test('credits list every photo with licence and source', async ({ page }) => {
   await page.goto('/inspiration/');
   await page.getByTestId('credits-link').click();
   const items = page.getByTestId('credits-list').getByRole('listitem');
-  await expect(items).toHaveCount(59);
+  await expect(items).toHaveCount(86);
   await expect(items.first()).toContainText('Pexels License');
   await expect(items.first().getByRole('link', { name: '原图页面' })).toHaveAttribute('href', /^https:\/\/www\.pexels\.com\/photo\//);
 });
@@ -106,7 +106,7 @@ test('photos that cannot load fall back to the local image', async ({ page, cont
   await start(page);
   await context.route('**/inspiration/*.webp', (route) => route.abort());
   await page.goto('/inspiration/style/?id=sporty');
-  await expect(page.locator('[data-testid="style-photos"] img[data-fallback="true"]')).toHaveCount(2);
+  await expect(page.locator('[data-testid="style-photos"] img[data-fallback="true"]')).toHaveCount(4);
   await expect(page.locator('[data-testid="style-photos"] img').first()).toHaveAttribute('src', /\/fallback\/general\.svg$/);
 });
 

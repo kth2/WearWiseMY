@@ -29,6 +29,7 @@ export const EXPORT_TABLES = [
   'keywordOverrides',
   'searchFeedback',
   'pinterestLinks',
+  'myInspiration',
 ] as const;
 export type ExportTable = (typeof EXPORT_TABLES)[number];
 
@@ -96,6 +97,8 @@ export async function exportAll(options: { includePhotos: boolean }): Promise<Ba
   } else {
     // Without photos, links to them would point at nothing after import.
     tables.wardrobeItems = (tables.wardrobeItems as Record<string, unknown>[]).map(({ photoId: _photoId, ...rest }) => rest);
+    // "My inspiration" entries are only a picture, so without photos there is nothing to keep.
+    tables.myInspiration = [];
   }
   return { app: APP_ID, format: FORMAT, schemaVersion: latestVersion(), exportedAt: nowIso(), includesPhotos: options.includePhotos, tables };
 }
