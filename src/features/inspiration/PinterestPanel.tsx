@@ -9,6 +9,8 @@ import { addPinterestLink, linksForStyle, removePinterestLink } from './pinteres
 import { PinterestEmbed } from './PinterestEmbed';
 import { useOnline } from './useOnline';
 
+const KIND_LABEL: Record<'pin' | 'board' | 'short', MessageKey> = { pin: 'pinterest.kindPin', board: 'pinterest.kindBoard', short: 'pinterest.kindShort' };
+
 const SECTION_WORD: Record<Section, string> = { all: '', women: 'women', men: 'men' };
 
 /** Pinterest for one style: a search link, plus pins/boards the user saved, shown with the official embed when online. */
@@ -30,7 +32,7 @@ export function PinterestPanel({ style, section }: { style: InspirationStyle; se
       return;
     }
     setInput('');
-    setMessage(res.kind === 'pin' ? 'pinterest.savedPin' : 'pinterest.savedBoard');
+    setMessage(res.kind === 'pin' ? 'pinterest.savedPin' : res.kind === 'board' ? 'pinterest.savedBoard' : 'pinterest.savedShort');
   }
 
   return (
@@ -58,20 +60,21 @@ export function PinterestPanel({ style, section }: { style: InspirationStyle; se
           <li key={l.id} className="rounded-md bg-card p-3" data-testid="pinterest-link">
             <div className="flex items-center justify-between gap-2">
               <a href={l.url} target="_blank" rel="noopener noreferrer" className="min-w-0 truncate text-xs text-accent">
-                {t(l.kind === 'pin' ? 'pinterest.kindPin' : 'pinterest.kindBoard')} · {l.url.replace('https://www.pinterest.com/', '')}
+                {t(KIND_LABEL[l.kind])} · {l.url.replace('https://www.pinterest.com/', '').replace('https://', '')}
               </a>
               <button type="button" className="shrink-0 text-xs text-muted" onClick={() => removePinterestLink(l.id!)}>
                 {t('common.remove')}
               </button>
             </div>
-            {online && !shown[l.id!] ? (
+            {l.kind === 'short' ? <p className="mt-1 text-xs text-muted">{t('pinterest.shortNote')}</p> : null}
+            {online && l.kind !== 'short' && !shown[l.id!] ? (
               <button type="button" className="btn-secondary mt-2 text-xs" onClick={() => setShown((s) => ({ ...s, [l.id!]: true }))}>
                 {t('pinterest.show')}
               </button>
             ) : null}
-            {online && shown[l.id!] ? (
+            {online && l.kind !== 'short' && shown[l.id!] ? (
               <div className="mt-2">
-                <PinterestEmbed url={l.url} kind={l.kind} label={t('pinterest.openOnPinterest')} onError={onEmbedError} />
+                <PinterestEmbed url={l.url} kind={l.kind === 'board' ? 'board' : 'pin'} label={t('pinterest.openOnPinterest')} onError={onEmbedError} />
               </div>
             ) : null}
           </li>
@@ -85,8 +88,9 @@ export function PinterestPanel({ style, section }: { style: InspirationStyle; se
         <div className="mt-1 flex gap-2">
           <input
             id="pin-url"
-            type="url"
+            type="text"
             inputMode="url"
+            autoComplete="off"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="https://www.pinterest.com/pin/…"

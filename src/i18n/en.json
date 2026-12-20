@@ -718,14 +718,16 @@
   "pinterest.openOnPinterest": "Open on Pinterest",
   "pinterest.kindPin": "Pin",
   "pinterest.kindBoard": "Board",
-  "pinterest.addLabel": "Paste a Pinterest pin or board link (only the link is kept, on this device)",
+  "pinterest.addLabel": "Paste a Pinterest pin or board link, or what the Pinterest app’s Share › Copy link gives you (only the link is kept, on this device)",
   "pinterest.add": "Add",
   "pinterest.savedPin": "Pin added.",
   "pinterest.savedBoard": "Board added.",
   "pinterest.error.empty": "Paste a link first.",
   "pinterest.error.notPinterest": "That is not a Pinterest link.",
-  "pinterest.error.shortLink": "pin.it short links cannot be embedded. Open it on Pinterest and copy the full link.",
   "pinterest.error.notPinOrBoard": "Paste a pin (/pin/…) or board (/user/board/) link.",
   "pinterest.error.duplicate": "That link is already saved.",
-  "common.remove": "Remove"
+  "common.remove": "Remove",
+  "pinterest.kindShort": "Pinterest link",
+  "pinterest.savedShort": "Added. This is a short link from the Pinterest app: you can open it, but it can’t be shown inside WearWise.",
+  "pinterest.shortNote": "Short links open on Pinterest only. To show it here, open it in a browser, copy the full pinterest.com/pin/… address and paste that."
 }
