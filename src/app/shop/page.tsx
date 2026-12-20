@@ -25,6 +25,11 @@ export default function ShopPage() {
           <span aria-hidden="true" className="text-muted">›</span>
         </Link>
 
+        <Link href="/shop/size/" className="row-link" data-testid="open-size">
+          <span className="text-ink">{t('size.entry')}</span>
+          <span aria-hidden="true" className="text-muted">›</span>
+        </Link>
+
         <h2 className="mt-6 font-serif text-xl text-ink">{t('shop.checklistTitle')}</h2>
         <p className="mt-1 text-xs text-muted" data-testid="template">
           {t('shop.templateUsed', {
