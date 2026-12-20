@@ -718,14 +718,16 @@
   "pinterest.openOnPinterest": "在 Pinterest 打开",
   "pinterest.kindPin": "Pin",
   "pinterest.kindBoard": "图板",
-  "pinterest.addLabel": "贴上 Pinterest 的 Pin 或图板网址（只存网址，在本机）",
+  "pinterest.addLabel": "贴上 Pinterest 的 Pin 或图板网址，也可以直接贴 Pinterest App「分享 › 复制链接」的内容（只存网址，在本机）",
   "pinterest.add": "加入",
   "pinterest.savedPin": "已加入这个 Pin。",
   "pinterest.savedBoard": "已加入这个图板。",
   "pinterest.error.empty": "请先贴上网址。",
   "pinterest.error.notPinterest": "这不是 Pinterest 的网址。",
-  "pinterest.error.shortLink": "pin.it 短网址无法嵌入，请在 Pinterest 打开后复制完整网址。",
   "pinterest.error.notPinOrBoard": "请贴 Pin（/pin/…）或图板（/用户名/图板名/）的网址。",
   "pinterest.error.duplicate": "这个网址已经加过了。",
-  "common.remove": "移除"
+  "common.remove": "移除",
+  "pinterest.kindShort": "Pinterest 链接",
+  "pinterest.savedShort": "已加入。这是 Pinterest App 分享的短网址，可以点开看，但不能直接嵌入显示。",
+  "pinterest.shortNote": "短网址只能点开在 Pinterest 看。想在这里直接显示，请在浏览器打开它，复制网址栏里 pinterest.com/pin/… 的完整网址再贴一次。"
 }

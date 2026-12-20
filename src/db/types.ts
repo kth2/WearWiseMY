@@ -177,6 +177,6 @@ export interface PinterestLink {
   id?: number;
   styleId: string;
   url: string;
-  kind: 'pin' | 'board';
+  kind: 'pin' | 'board' | 'short';
   createdAt: string;
 }

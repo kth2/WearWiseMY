@@ -7,14 +7,18 @@ import type { PinterestLink } from '@/db/types';
  * pastes. The official embed script shows them; the app keeps only the link (no API, no copied images).
  */
 
-export type ParsedPinterest = { kind: 'pin' | 'board'; url: string };
-export type ParseError = 'empty' | 'notPinterest' | 'shortLink' | 'notPinOrBoard';
+/** 'short' is a pin.it link from the Pinterest app's Share button: it can be opened, not embedded. */
+export type ParsedPinterest = { kind: 'pin' | 'board' | 'short'; url: string };
+export type ParseError = 'empty' | 'notPinterest' | 'notPinOrBoard';
 
 const RESERVED = new Set(['search', 'pin', 'ideas', 'today', 'business', 'settings', 'login', 'explore', '_', 'categories']);
 
 export function parsePinterestUrl(input: string): ParsedPinterest | { error: ParseError } {
-  const text = input.trim();
-  if (!text) return { error: 'empty' };
+  const raw = input.trim();
+  if (!raw) return { error: 'empty' };
+  // The app's Share button gives text such as "Check out this Pin! https://pin.it/abc": take the link out of it.
+  const found = /(https?:\/\/\S+|(?:[a-z0-9-]+\.)*(?:pinterest\.[a-z.]+|pin\.it)\/\S*)/i.exec(raw);
+  const text = (found?.[1] ?? raw).replace(/[)\].,;!?'"]+$/, '');
   let url: URL;
   try {
     url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
@@ -22,7 +26,11 @@ export function parsePinterestUrl(input: string): ParsedPinterest | { error: Par
     return { error: 'notPinterest' };
   }
   const host = url.hostname.toLowerCase();
-  if (host === 'pin.it') return { error: 'shortLink' };
+  if (host === 'pin.it') {
+    const code = url.pathname.split('/').filter(Boolean)[0];
+    if (!code || !/^[A-Za-z0-9_-]+$/.test(code)) return { error: 'notPinOrBoard' };
+    return { kind: 'short', url: `https://pin.it/${code}` };
+  }
   if (!/(^|\.)pinterest\.(com|co\.uk|ca|de|fr|es|it|jp|ph|nz|ie|at|ch|pt|se|dk|cl|com\.au|com\.mx)$/.test(host)) return { error: 'notPinterest' };
   const parts = url.pathname.split('/').filter(Boolean);
   if (parts[0] === 'pin' && parts[1]) {

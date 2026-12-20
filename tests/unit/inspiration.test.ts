@@ -98,11 +98,16 @@ describe('Pinterest links', () => {
     expect(parsePinterestUrl('https://my.pinterest.com/someone/office-looks/?invite=1')).toEqual({ kind: 'board', url: 'https://www.pinterest.com/someone/office-looks/' });
   });
 
+  it('accepts what the Pinterest app shares, including pin.it short links', () => {
+    expect(parsePinterestUrl('https://pin.it/abc')).toEqual({ kind: 'short', url: 'https://pin.it/abc' });
+    expect(parsePinterestUrl('Check out this Pin on Pinterest! https://pin.it/4XyZ9ab')).toEqual({ kind: 'short', url: 'https://pin.it/4XyZ9ab' });
+    expect(parsePinterestUrl('看看这个 Pin https://www.pinterest.com/pin/123456789/?mt=login.')).toEqual({ kind: 'pin', url: 'https://www.pinterest.com/pin/123456789/' });
+  });
+
   it('rejects other links with a reason', () => {
     expect(parsePinterestUrl('')).toEqual({ error: 'empty' });
     expect(parsePinterestUrl('https://example.com/pin/123456/')).toEqual({ error: 'notPinterest' });
     expect(parsePinterestUrl('https://evilpinterest.com/pin/123456/')).toEqual({ error: 'notPinterest' });
-    expect(parsePinterestUrl('https://pin.it/abc')).toEqual({ error: 'shortLink' });
     expect(parsePinterestUrl('https://www.pinterest.com/search/pins/?q=x')).toEqual({ error: 'notPinOrBoard' });
     expect(parsePinterestUrl('https://www.pinterest.com/someone/')).toEqual({ error: 'notPinOrBoard' });
   });
@@ -125,9 +130,10 @@ describe('Pinterest links', () => {
     it('adds, refuses duplicates, removes, and is included in exports', async () => {
       expect(await addPinterestLink('kr-office', 'https://www.pinterest.com/pin/111111/')).toEqual({ kind: 'pin', url: 'https://www.pinterest.com/pin/111111/' });
       expect(await addPinterestLink('kr-office', 'pinterest.com/pin/111111')).toEqual({ error: 'duplicate' });
-      expect(await addPinterestLink('kr-office', 'https://pin.it/x')).toEqual({ error: 'shortLink' });
+      expect(await addPinterestLink('kr-office', 'https://pin.it/x')).toEqual({ kind: 'short', url: 'https://pin.it/x' });
       const links = await linksForStyle('kr-office');
-      expect(links).toHaveLength(1);
+      expect(links).toHaveLength(2);
+      await removePinterestLink(links[1]!.id!);
       await removePinterestLink(links[0]!.id!);
       expect(await linksForStyle('kr-office')).toHaveLength(0);
       expect(EXPORT_TABLES).toContain('pinterestLinks');

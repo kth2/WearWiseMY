@@ -72,9 +72,15 @@ test('Pinterest: search link, saved pin, embed only after a tap and only online'
   await expect(search).toHaveAttribute('href', /q=women%20modern/);
 
   const input = page.getByLabel(/贴上 Pinterest/);
-  await input.fill('https://pin.it/abc');
+  await input.fill('Check out this Pin on Pinterest! https://pin.it/abc');
   await page.getByRole('button', { name: '加入', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('短网址');
+  const short = page.getByTestId('pinterest-link');
+  await expect(short).toHaveCount(1);
+  await expect(short.getByRole('link')).toHaveAttribute('href', 'https://pin.it/abc');
+  await expect(short.getByRole('button', { name: /显示 Pinterest 内容/ })).toHaveCount(0);
+  await short.getByRole('button', { name: '移除' }).click();
+  await expect(short).toHaveCount(0);
   await input.fill('https://www.pinterest.com/pin/cheongsam--123456789/');
   await page.getByRole('button', { name: '加入', exact: true }).click();
   await expect(page.getByTestId('pinterest-link')).toHaveCount(1);
