@@ -23,11 +23,19 @@ export function ShopTheLook({
   section,
   onSection,
   pieces: given,
+  heading,
+  intro,
+  id = 'shop',
 }: {
   style: InspirationStyle;
   section: LookSection;
   onSection?: (s: LookSection) => void;
   pieces?: LookPiece[];
+  /** Replaces the heading and intro (already translated). */
+  heading?: string;
+  intro?: string;
+  /** Section id; only the style page uses the default #shop. */
+  id?: string;
 }) {
   const { t, profile } = useI18n();
   const look = LOOKS[style.id];
@@ -49,12 +57,12 @@ export function ShopTheLook({
   }
 
   return (
-    <section id="shop" className="mx-5 mt-6 scroll-mt-4 rounded-xl bg-card p-4" aria-labelledby="shop-look-heading" data-testid="shop-the-look">
+    <section id={id} className="mx-5 mt-6 scroll-mt-4 rounded-xl bg-card p-4" aria-labelledby={`${id}-heading`} data-testid="shop-the-look">
       <p className="eyebrow">{t('look.eyebrow')}</p>
-      <h2 id="shop-look-heading" className="font-serif text-xl text-ink">
-        {t(given ? 'analyze.shopTitle' : 'look.title')}
+      <h2 id={`${id}-heading`} className="font-serif text-xl text-ink">
+        {heading ?? t(given ? 'analyze.shopTitle' : 'look.title')}
       </h2>
-      <p className="mt-1 text-xs text-muted">{t(given ? 'analyze.shopIntro' : 'look.intro')}</p>
+      <p className="mt-1 text-xs text-muted">{intro ?? t(given ? 'analyze.shopIntro' : 'look.intro')}</p>
       {onSection ? (
         <div className="mt-3 flex gap-2" role="group" aria-label={t('inspiration.filterSection')}>
           {(['women', 'men'] as const).map((s) => (

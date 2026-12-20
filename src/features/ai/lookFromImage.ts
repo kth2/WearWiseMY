@@ -13,9 +13,10 @@ import { callAi, type AiConfig, type AiError, type AiImage } from './providers';
  * the shop search links itself. Nothing about the person in the picture is asked for or kept.
  */
 
-const FITS = ['slim', 'regular', 'relaxed', 'oversized'] as const;
-const COLOURS = Object.keys(COLOUR_WORDS);
-const STYLE_IDS = STYLES.map((s) => s.id);
+export const FITS = ['slim', 'regular', 'relaxed', 'oversized'] as const;
+export const COLOURS = Object.keys(COLOUR_WORDS);
+export const STYLE_IDS = STYLES.map((s) => s.id);
+const NEUTRALS = ['black', 'white', 'grey', 'navy', 'beige', 'khaki'];
 
 export interface ImageLook {
   styleId: string;
@@ -48,35 +49,51 @@ export function imagePrompt(preferred: LookSection): string {
   ].join('\n');
 }
 
-/** Checks the AI's answer against our lists; anything unknown is dropped or replaced with a safe default. */
-export function toImageLook(json: unknown, preferred: LookSection): ImageLook | null {
-  const r = answerSchema.safeParse(json);
-  if (!r.success) return null;
-  const styleId = STYLE_IDS.includes(r.data.style) ? r.data.style : null;
-  if (!styleId) return null;
-  const section = r.data.section;
+/**
+ * Checks AI-named pieces against our lists: unknown items and repeats are dropped, unknown colours
+ * and fits get safe defaults, and colours the user dislikes are swapped for a neutral they don't.
+ */
+export function cleanPieces(
+  raw: { catalog: string; colour?: string; fit?: string }[],
+  styleId: string,
+  section: LookSection,
+  disliked: string[] = [],
+): { pieces: LookPiece[]; dropped: number } {
   const look = LOOKS[styleId];
   const fabricFor = (catalog: CatalogId): FabricId =>
     look?.[section].find((p) => p.catalog === catalog)?.fabric ?? (catalogEntry(catalog).sizeKind === 'shoes' ? 'canvas' : 'cotton');
+  const neutral = NEUTRALS.find((c) => !disliked.includes(c)) ?? 'black';
   const seen = new Set<string>();
   const pieces: LookPiece[] = [];
   let dropped = 0;
-  for (const p of r.data.pieces) {
+  for (const p of raw) {
     if (!(CATALOG_IDS as string[]).includes(p.catalog) || seen.has(p.catalog)) {
       dropped++;
       continue;
     }
     seen.add(p.catalog);
     const catalog = p.catalog as CatalogId;
+    const colour = p.colour && COLOURS.includes(p.colour) && !disliked.includes(p.colour) ? p.colour : neutral;
     pieces.push({
       catalog,
-      colour: p.colour && COLOURS.includes(p.colour) ? p.colour : 'black',
+      colour,
       fit: (FITS as readonly string[]).includes(p.fit ?? '') ? (p.fit as LookPiece['fit']) : 'regular',
       fabric: fabricFor(catalog),
     });
   }
+  return { pieces, dropped };
+}
+
+/** Checks the AI's answer against our lists; anything unknown is dropped or replaced with a safe default. */
+export function toImageLook(json: unknown, preferred: LookSection): ImageLook | null {
+  void preferred;
+  const r = answerSchema.safeParse(json);
+  if (!r.success) return null;
+  const styleId = STYLE_IDS.includes(r.data.style) ? r.data.style : null;
+  if (!styleId) return null;
+  const { pieces, dropped } = cleanPieces(r.data.pieces, styleId, r.data.section);
   if (!pieces.length) return null;
-  return { styleId, section, pieces, dropped };
+  return { styleId, section: r.data.section, pieces, dropped };
 }
 
 export async function blobToAiImage(blob: Blob): Promise<AiImage> {
