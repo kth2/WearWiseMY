@@ -1,10 +1,21 @@
 {
-  "_status": "待校准 (to be calibrated with real garments in 1D). Garment circumference minus body circumference, in cm.",
+  "_status": "待校准 (initial values; calibrate with real garments). Garment measurement minus body measurement, in cm. chest/waist/hip are circumferences; shoulder is a straight width.",
   "top": {
-    "chest": { "slim": [6, 10], "regular": [10, 16], "relaxed": [16, 22], "oversized": [22, 30] }
+    "chest": { "slim": [6, 10], "regular": [10, 16], "relaxed": [16, 22], "oversized": [22, 34] },
+    "shoulder": { "slim": [-1, 1.5], "regular": [0, 3], "relaxed": [1, 5], "oversized": [4, 14] }
   },
   "bottom": {
     "waist": { "slim": [0, 2], "regular": [1, 4], "relaxed": [3, 6], "oversized": [5, 9] },
     "hip": { "slim": [2, 6], "regular": [6, 10], "relaxed": [10, 16], "oversized": [16, 24] }
+  },
+  "reference": {
+    "_note": "Allowed difference from the user's best-fitting reference garment, in cm.",
+    "circumference": 3,
+    "length": 2,
+    "width": 1.5
+  },
+  "shoes": {
+    "_note": "Shoe inner length (from the seller's chart) minus foot length, in cm.",
+    "fit": [0, 1.2]
   }
 }

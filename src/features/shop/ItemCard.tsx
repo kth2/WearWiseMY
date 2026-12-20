@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { translate, type MessageKey } from '@/i18n';
@@ -7,7 +8,7 @@ import { COLOUR_HEX } from '@/data/profileOptions';
 import { labelKey } from '@/features/profile/labels';
 import { RETAILERS, categoryPage, keywords, nextTier, searchUrl, type Tier } from '@/engine/search';
 import { formatSizeHint, specText } from '@/engine/shoppingSpec';
-import type { CatalogId } from '@/data/catalog';
+import { catalogEntry, type CatalogId } from '@/data/catalog';
 import type { KeywordOverride, Section } from '@/db/types';
 import { addSearchFeedback, addToShoppingList, setKeywordOverride } from './repo';
 import type { ChecklistRow } from './useChecklist';
@@ -37,6 +38,7 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
     en: override?.en ?? keywords(src, section, 'en', tier),
   };
   const name = t(labelKey('item', catalog));
+  const sizeKind = catalogEntry(catalog).sizeKind;
   const testId = `item-${item.id}`;
 
   async function relax() {
@@ -176,6 +178,11 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
             ))}
           </div>
           <p className="mt-1 text-xs text-muted">{t('shop.platformNote')}</p>
+          {sizeKind !== 'none' ? (
+            <Link href={`/shop/size/?kind=${sizeKind === 'dress' ? 'top' : sizeKind}`} className="mt-2 inline-block min-h-11 py-3 text-sm text-accent underline" data-testid="check-size">
+              {t('size.open')}
+            </Link>
+          ) : null}
 
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" className="min-h-11 rounded-full border border-ink px-3 text-sm" onClick={() => void copy()}>
