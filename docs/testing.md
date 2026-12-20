@@ -35,3 +35,9 @@
 - `npm run lint`、`npm run typecheck`：无错误
 - `npm test`：18 个文件 392 个测试通过
 - `npm run build` 后 `npm run test:e2e`：29 个测试通过（Pinterest 嵌入用模拟脚本，真实嵌入需联网在手机上看）
+
+## 买这个造型结果（2026-12-20）
+
+- `npm run lint`、`npm run typecheck`：没有错误
+- `npm test`：19 个文件，405 个测试全部通过（另外检查了每个风格的单品数据、搜索词和购物清单规格）
+- `npm run build` 后跑 `npm run test:e2e`：31 个测试全部通过

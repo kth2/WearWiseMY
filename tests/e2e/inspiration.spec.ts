@@ -68,7 +68,7 @@ test('Pinterest: search link, saved pin, embed only after a tap and only online'
   const search = page.getByTestId('pinterest-search');
   await expect(search).toHaveAttribute('href', 'https://www.pinterest.com/search/pins/?q=modern%20chinese%20style%20outfit%20new%20chinese%20style');
   await expect(search).toHaveAttribute('target', '_blank');
-  await page.getByRole('button', { name: '女装', exact: true }).click();
+  await page.getByRole('button', { name: '女装', exact: true }).first().click();
   await expect(search).toHaveAttribute('href', /q=women%20modern/);
 
   const input = page.getByLabel(/贴上 Pinterest/);

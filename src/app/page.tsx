@@ -5,6 +5,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { homeSlots } from '@/data/inspiration';
 import { InspoImage } from '@/features/inspiration/InspoImage';
 import { OutfitPanel } from '@/features/today/OutfitPanel';
+import { TodayLook } from '@/features/today/TodayLook';
 
 export default function TodayPage() {
   const { t, lang, profile } = useI18n();
@@ -36,6 +37,8 @@ export default function TodayPage() {
           ))}
         </ul>
       </section>
+
+      <TodayLook />
 
       <OutfitPanel />
 

@@ -51,6 +51,16 @@ export const ITEM_META: Record<CatalogId, ItemMeta> = {
   ring: { slot: 'jewelry', formality: 3 },
   bracelet: { slot: 'jewelry', formality: 3 },
   glasses: { slot: 'eyewear', formality: 3 },
+  blazer: { slot: 'outer', formality: 4 },
+  wideTrousers: { slot: 'bottom', formality: 3, long: true },
+  hoodie: { slot: 'top', formality: 1 },
+  graphicTee: { slot: 'top', formality: 1 },
+  mandarinTop: { slot: 'top', formality: 3, collared: true },
+  cheongsam: { slot: 'onePiece', formality: 4, long: true },
+  batikShirt: { slot: 'top', formality: 3, collared: true },
+  maxiDress: { slot: 'onePiece', formality: 3, long: true },
+  maxiSkirt: { slot: 'bottom', formality: 3, long: true },
+  tunic: { slot: 'top', formality: 2 },
 };
 
 /** Order the wardrobe page and the add screen use. */
