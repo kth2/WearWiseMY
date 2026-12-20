@@ -52,3 +52,26 @@
 | 上衣肩宽（cm） | −1–1.5 | 0–3 | 1–5 | 4–14 |
 
 裤子腰围、臀围沿用 1C 的范围。和参考衣服比较时：周长 ±3 cm、长度 ±2 cm、肩宽 ±1.5 cm。鞋子：尺码表脚长比你的脚长多 0–1.2 cm。判定顺序：任一部位偏紧就是偏紧，其次偏松；关键部位（上衣胸围、裤子腰围、鞋子脚长）缺数据就是数据不足。
+
+## 搭配规则（`src/data/rules.json`，初始值，待 kt 审核）
+
+| 编号 | 说明 | 类型 |
+| --- | --- | --- |
+| colour.maxMain | 全身主色不超过 3 种，黑白灰不算 | 必须 |
+| colour.neutralPairs | 有中性色时颜色分不低于 0.9 | 加分 |
+| colour.lightTopDarkBottom | 上衣比下装浅，颜色分 1 | 加分 |
+| colour.avoidDisliked | 主色是不喜欢的颜色的单品不用 | 必须 |
+| formality.maxSpread | 衣服和鞋正式度相差不超过 2 | 必须 |
+| pattern.maxOne | 最多一件有图案 | 必须 |
+| climate.breathable | ≥28°C 时按棉、麻、速干比例给天气分 | 评分 |
+| climate.outerOnlyWhenNeeded | 外套只在冷气房或 <24°C 时加 | 选择 |
+| occasion.requirements | 平均正式度在场合范围内，并有必需单品 | 必须 |
+| shoes.formalDark | 婚宴、面试要深色皮鞋 | 必须 |
+| accessory.beltMatchesShoes | 只配和鞋同色系的皮带 | 选择 |
+| accessory.metalUniform | 金属色只用一种 | 选择 |
+| accessory.count | 手表和首饰：日常最多 2 件，正式最多 3 件 | 选择 |
+| accessory.necklineNecklace | 圆领配短链，V 领配中长链 | 选择 |
+| headwear.ifYouWearOne | 自己选了“戴帽子”的人，休闲场合加帽子 | 选择 |
+| wear.preferNotRecent | 3 天内穿过的单品排后 | 排序 |
+
+场合：日常 1–3（目标 1.5）、上班 2–5（3，包头鞋）、聚餐 2–4（2.5）、婚宴 3–5（4，有领上衣 + 长裤/长裙 + 皮鞋）、节庆 2–5（3，长裤/长裙）、面试同婚宴、运动 1–2（1，运动鞋）。

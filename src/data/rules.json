@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "note": "Initial values; to be reviewed by kt. Each rule has an id, a switch and its parameters (spec §5.4).",
+  "weights": { "colour": 0.25, "fit": 0.25, "proportion": 0.2, "occasion": 0.15, "weather": 0.15 },
+  "colours": {
+    "neutrals": ["black", "white", "grey", "navy", "khaki", "beige"],
+    "notCounted": ["black", "white", "grey"],
+    "lightness": {
+      "white": 0.95, "beige": 0.85, "lightBlue": 0.8, "pink": 0.8, "yellow": 0.75, "khaki": 0.65, "grey": 0.55,
+      "orange": 0.55, "red": 0.45, "blue": 0.4, "green": 0.4, "olive": 0.35, "purple": 0.35, "brown": 0.3,
+      "burgundy": 0.25, "navy": 0.2, "black": 0.05
+    },
+    "families": [["navy", "blue"], ["blue", "lightBlue"], ["khaki", "beige"], ["red", "burgundy"], ["green", "olive"], ["red", "pink"]]
+  },
+  "rules": [
+    { "id": "colour.maxMain", "enabled": true, "max": 3, "text": { "zh": "全身主色不超过 3 种（黑、白、灰不算）", "en": "At most 3 main colours (black, white and grey don't count)" } },
+    { "id": "colour.neutralPairs", "enabled": true, "text": { "zh": "中性色和任何颜色都好搭", "en": "Neutral colours go with anything" } },
+    { "id": "colour.lightTopDarkBottom", "enabled": true, "text": { "zh": "上浅下深，最安全的组合", "en": "Lighter top, darker bottom: the safest pairing" } },
+    { "id": "colour.avoidDisliked", "enabled": true, "text": { "zh": "不用你不喜欢的颜色", "en": "Leaves out colours you dislike" } },
+    { "id": "formality.maxSpread", "enabled": true, "max": 2, "text": { "zh": "正式度相差不超过 2", "en": "Formality differs by at most 2" } },
+    { "id": "pattern.maxOne", "enabled": true, "text": { "zh": "最多一件有明显图案", "en": "At most one patterned piece" } },
+    { "id": "climate.breathable", "enabled": true, "hotC": 28, "fabrics": ["cotton", "linen", "quickDry"], "text": { "zh": "天热优先棉、麻、速干", "en": "In the heat, cotton, linen and quick-dry first" } },
+    { "id": "climate.outerOnlyWhenNeeded", "enabled": true, "coolC": 24, "text": { "zh": "外套只在冷气房、天凉或场合需要时加", "en": "A jacket only for air-con, cool weather or the occasion" } },
+    { "id": "occasion.requirements", "enabled": true, "text": { "zh": "符合场合的正式度和必需单品", "en": "Meets the occasion's formality and must-haves" } },
+    { "id": "shoes.formalDark", "enabled": true, "darkColours": ["black", "brown", "navy", "burgundy"], "text": { "zh": "正式场合穿深色皮鞋", "en": "Dark leather shoes for formal occasions" } },
+    { "id": "accessory.beltMatchesShoes", "enabled": true, "text": { "zh": "皮带和鞋同色系", "en": "Belt matches the shoes" } },
+    { "id": "accessory.metalUniform", "enabled": true, "text": { "zh": "金属色调统一", "en": "One metal tone" } },
+    { "id": "accessory.count", "enabled": true, "daily": 2, "formal": 3, "text": { "zh": "日常 1–2 件饰品，正式场合少而精", "en": "1–2 accessories for daily, few and refined for formal" } },
+    { "id": "accessory.necklineNecklace", "enabled": true, "text": { "zh": "圆领配短链或不戴，V 领配中长链", "en": "Crew neck: short chain or none; V-neck: medium or long chain" } },
+    { "id": "headwear.ifYouWearOne", "enabled": true, "text": { "zh": "你说平时会戴帽子，休闲场合加上你的帽子", "en": "You said you wear hats, so casual looks include yours" } },
+    { "id": "wear.preferNotRecent", "enabled": true, "days": 3, "text": { "zh": "优先用最近没穿的", "en": "Prefers pieces you haven't worn lately" } }
+  ],
+  "occasions": {
+    "daily": { "min": 1, "max": 3, "target": 1.5, "require": [] },
+    "work": { "min": 2, "max": 5, "target": 3, "require": ["closedShoes"] },
+    "dining": { "min": 2, "max": 4, "target": 2.5, "require": [] },
+    "wedding": { "min": 3, "max": 5, "target": 4, "require": ["collaredTop", "longBottom", "leatherShoes"] },
+    "festive": { "min": 2, "max": 5, "target": 3, "require": ["longBottom"] },
+    "interview": { "min": 3, "max": 5, "target": 4, "require": ["collaredTop", "longBottom", "leatherShoes"] },
+    "sport": { "min": 1, "max": 2, "target": 1, "require": ["sportShoes"] }
+  },
+  "formalTarget": 4,
+  "suggestions": {
+    "top": ["tshirt", "oxfordShirt"],
+    "bottom": ["chino", "jeans"],
+    "shoes": ["whiteSneakers"],
+    "collaredTop": ["oxfordShirt", "polo", "shirtDress"],
+    "longBottom": ["trousers", "chino", "midiSkirt"],
+    "leatherShoes": ["loafers", "dressShoes", "lowHeels"],
+    "sportShoes": ["sportShoes"],
+    "closedShoes": ["whiteSneakers", "loafers"],
+    "formality": ["oxfordShirt", "trousers", "loafers"]
+  }
+}

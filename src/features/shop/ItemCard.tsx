@@ -72,7 +72,7 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
       : t('shop.budgetNone');
 
   return (
-    <li className={`rounded-xl bg-card p-4 ${row.owned ? 'opacity-70' : ''}`} data-testid={testId}>
+    <li id={testId} className={`scroll-mt-4 rounded-xl bg-card p-4 ${row.owned ? 'opacity-70' : ''}`} data-testid={testId}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="eyebrow">#{item.priority}</p>

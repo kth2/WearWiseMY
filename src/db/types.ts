@@ -94,6 +94,11 @@ export interface WardrobeItem {
   purchasedAt?: string;
   photoId?: number;
   garmentMeasurements?: Record<string, number>;
+  /** 1E additions, all optional. */
+  fit?: Fit;
+  metal?: string;
+  neckline?: string;
+  necklaceLength?: string;
   createdAt: string;
 }
 

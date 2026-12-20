@@ -41,6 +41,12 @@ export const CATALOG = {
   toteBag: { sizeKind: 'none', words: { zh: '托特包', en: 'tote bag' } },
   backpack: { sizeKind: 'none', words: { zh: '双肩包', en: 'backpack' } },
   cap: { sizeKind: 'none', words: { zh: '棒球帽', en: 'baseball cap' } },
+  dressShoes: { sizeKind: 'shoes', words: { zh: '皮鞋', en: 'leather dress shoes' } },
+  necklace: { sizeKind: 'none', words: { zh: '项链', en: 'necklace' } },
+  earrings: { sizeKind: 'none', words: { zh: '耳环', en: 'earrings' } },
+  ring: { sizeKind: 'none', words: { zh: '戒指', en: 'ring' } },
+  bracelet: { sizeKind: 'none', words: { zh: '手链', en: 'bracelet' } },
+  glasses: { sizeKind: 'none', words: { zh: '眼镜框', en: 'glasses frame' } },
 } satisfies Record<string, CatalogEntry>;
 
 export type CatalogId = keyof typeof CATALOG;
