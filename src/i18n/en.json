@@ -790,5 +790,17 @@
   "analyze.save": "Save to this style's My inspiration",
   "analyze.shopTitle": "Where to buy the pieces",
   "analyze.shopIntro": "Searches built from the pieces, colours and fits the AI saw.",
-  "inspiration.analyzeCta": "Read a picture with AI"
+  "inspiration.analyzeCta": "Read a picture with AI",
+  "ai.models.find": "Find available models",
+  "ai.models.finding": "Finding…",
+  "ai.models.count": "This key can use {n} models. Tap one to fill it in above, then press Save.",
+  "ai.models.builtIn": "Could not get the service’s list; these are the {n} models the app knows. Tap one to fill it in above, then press Save.",
+  "ai.models.search": "Search model names",
+  "ai.models.onlyFree": "Free only",
+  "ai.models.onlyVision": "Can read pictures",
+  "ai.models.none": "No matching models.",
+  "ai.models.free": "free",
+  "ai.models.vision": "reads pictures",
+  "ai.models.more": "{n} more; type part of a name to narrow the list.",
+  "ai.models.picked": "Picked {model}. Press Save or Test connection to use it."
 }

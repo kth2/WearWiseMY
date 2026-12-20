@@ -93,3 +93,25 @@ test('AI picture reader (Agnes mocked): sends the picture only on tap, links pie
   await page.getByTestId('my-inspo-analyze').click();
   await expect(page.getByTestId('analyze-preview')).toBeVisible();
 });
+
+test('AI settings: find available models and pick one (Agnes mocked)', async ({ page }) => {
+  await page.route('https://apihub.agnes-ai.com/v1/models', (route) => {
+    expect(route.request().headers().authorization).toBe('Bearer TEST-AGNES');
+    return route.fulfill({ json: { data: [{ id: 'agnes-2.5-flash' }, { id: 'agnes-2.0-flash' }, { id: 'agnes-1.5-flash' }] } });
+  });
+  await start(page);
+  await page.goto('/me/ai/');
+  await page.getByText('Agnes AI', { exact: true }).click();
+  await page.getByTestId('ai-find-models').click();
+  await expect(page.getByTestId('ai-models-error')).toContainText('还没设定好 AI');
+  await page.getByTestId('ai-key').fill('TEST-AGNES');
+  await page.getByTestId('ai-find-models').click();
+  await expect(page.getByTestId('ai-model-option')).toHaveCount(3);
+  await page.getByTestId('ai-models-search').fill('2.0');
+  await expect(page.getByTestId('ai-model-option')).toHaveCount(1);
+  await page.getByTestId('ai-model-option').click();
+  await expect(page.getByTestId('ai-model')).toHaveValue('agnes-2.0-flash');
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await page.reload();
+  await expect(page.getByTestId('ai-model')).toHaveValue('agnes-2.0-flash');
+});

@@ -790,5 +790,17 @@
   "analyze.save": "存进这个风格的「我的灵感」",
   "analyze.shopTitle": "图里的单品，去哪买",
   "analyze.shopIntro": "按 AI 认出的单品、颜色和版型帮你搜索。",
-  "inspiration.analyzeCta": "用 AI 认一张图"
+  "inspiration.analyzeCta": "用 AI 认一张图",
+  "ai.models.find": "查找可用模型",
+  "ai.models.finding": "查找中…",
+  "ai.models.count": "这个 key 可以用 {n} 个模型。点一个就会填进上面，记得按「保存」。",
+  "ai.models.builtIn": "暂时拿不到服务的列表，下面是 app 内置的 {n} 个已知模型。点一个就会填进上面，记得按「保存」。",
+  "ai.models.search": "搜索模型名称",
+  "ai.models.onlyFree": "只看免费",
+  "ai.models.onlyVision": "只看能认图",
+  "ai.models.none": "没有符合的模型。",
+  "ai.models.free": "免费",
+  "ai.models.vision": "能认图",
+  "ai.models.more": "还有 {n} 个，请输入名称缩小范围。",
+  "ai.models.picked": "已选 {model}，按「保存」或「测试连接」后生效。"
 }
