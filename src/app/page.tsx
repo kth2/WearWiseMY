@@ -7,6 +7,8 @@ import { useI18n } from '@/i18n/I18nProvider';
 import type { MessageKey } from '@/i18n';
 import { OCCASIONS, type OccasionId } from '@/data/profileOptions';
 import { homeSlots, sectionFromProfile } from '@/data/inspiration';
+import { allMyInspiration } from '@/features/inspiration/myInspiration';
+import { OwnImage } from '@/features/inspiration/OwnImage';
 import { InspoImage } from '@/features/inspiration/InspoImage';
 import { getOccasions } from '@/features/profile/repo';
 import { OutfitPanel } from '@/features/today/OutfitPanel';
@@ -23,6 +25,7 @@ function greeting(hour: number): MessageKey {
 export default function TodayPage() {
   const { t, lang, profile, ready } = useI18n();
   const saved = useLiveQuery(() => getOccasions(), []);
+  const mine = useLiveQuery(() => allMyInspiration(), []);
   const [picked, setPicked] = useState<OccasionId | null>(null);
   // The page is built ahead of time, so today's date is only read once it runs on the phone.
   const now = ready ? new Date() : null;
@@ -83,6 +86,14 @@ export default function TodayPage() {
         </div>
         {profile ? (
           <ul className="no-scrollbar mt-2 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-2" data-testid="inspiration-strip">
+            {(mine ?? []).slice(0, 6).map((m) => (
+              <li key={`own-${m.id}`} className="w-36 shrink-0 snap-start">
+                <Link href="/inspiration/#mine" className="block">
+                  <OwnImage photoId={m.photoId} alt="" className="aspect-[3/4] w-full rounded-2xl object-cover" />
+                  <p className="mt-2 text-sm text-ink">{t('myInspo.mine')}</p>
+                </Link>
+              </li>
+            ))}
             {homeSlots(sectionFromProfile(profile.section)).map(({ style, image }) => (
               <li key={style.id} className="w-36 shrink-0 snap-start">
                 <Link href={`/inspiration/style/?id=${style.id}`} className="block">
@@ -93,6 +104,9 @@ export default function TodayPage() {
             ))}
           </ul>
         ) : null}
+        <Link href="/inspiration/#mine" className="mx-5 mt-1 inline-block min-h-11 py-3 text-sm font-semibold text-accent" data-testid="add-own">
+          {t('myInspo.addOwn')}
+        </Link>
       </section>
     </main>
   );

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { RETAILERS, MAPS, categoryPage, keywords, nextTier, searchUrl, fillUrl } from '@/engine/search';
+import { RETAILERS, MAPS, categoryPage, keywords, nextTier, retailersFor, searchUrl, shortQuery, fillUrl } from '@/engine/search';
+import { CATALOG_IDS } from '@/data/catalog';
 
 const src = { catalog: 'chino' as const, colour: 'navy', fit: 'slim', fabric: 'stretchCotton' };
 
@@ -40,6 +41,14 @@ describe('search links', () => {
     const url = searchUrl(by('taobao'), '男 直筒休闲裤');
     expect(url).toBe('https://s.taobao.com/search?q=%E7%94%B7%20%E7%9B%B4%E7%AD%92%E4%BC%91%E9%97%B2%E8%A3%A4');
     expect(decodeURIComponent(new URL(url).searchParams.get('q')!)).toBe('男 直筒休闲裤');
+  });
+
+  it('shops with a small range are only offered for what they sell', () => {
+    for (const r of RETAILERS) for (const c of r.only ?? []) expect(CATALOG_IDS).toContain(c);
+    expect(retailersFor('loafers').map((r) => r.id).slice(0, 2)).toEqual(['bata', 'aldo']);
+    expect(retailersFor('blazer').some((r) => r.only)).toBe(false);
+    expect(shortQuery(by('jdsports'), 'tshirt', 'black', 'womenswear')).toBe('women t-shirt black');
+    expect(shortQuery(by('jdsports'), 'cap', 'black', 'menswear')).toBe('cap black');
   });
 
   it('uses Chinese only for Taobao', () => {

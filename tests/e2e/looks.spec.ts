@@ -17,6 +17,13 @@ test("today's look links straight to the shops", async ({ page }) => {
   const first = await page.getByTestId('today-look-style').textContent();
   await page.getByTestId('today-look-next').click();
   await expect(page.getByTestId('today-look-style')).not.toHaveText(first ?? '');
+  // Every shop is reachable from here, for each piece.
+  const shops = page.getByTestId('today-shops');
+  for (const id of ['uniqlo', 'shopee', 'lazada', 'taobao', 'pinduoduo', 'temu', 'padini', 'hm']) await expect(shops.getByTestId(`look-link-${id}`)).toBeVisible();
+  await card.getByTestId('today-piece').nth(1).click();
+  await expect(card.getByTestId('today-piece').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await shops.getByTestId('look-add').click();
+  await expect(shops.getByTestId('in-list')).toBeVisible();
   await page.getByTestId('today-look-shop').click();
   await expect(page).toHaveURL(/\/inspiration\/style\/\?id=[a-z-]+&s=(women|men)#shop$/);
   const shop = page.getByTestId('shop-the-look');

@@ -1,5 +1,5 @@
 {
-  "_note": "Search URL formats. {q} is replaced with the URL-encoded keywords. checked: 'opened' = opened and showed results for the query; 'blockedForBots' = the site blocks automated checks, so it still has to be opened once on a phone.",
+  "_note": "Search URL formats. {q} is replaced with the URL-encoded keywords. checked: 'opened' = opened and showed results for the query; 'blockedForBots' = the site blocks automated checks, so it still has to be opened once on a phone. only = the kinds of clothes the shop sells (left out: everything); words = its own word for a kind, because these shops need short searches. The five shops with only were opened on 2026-12-22.",
   "checkedOn": "2026-12-19",
   "retailers": [
     {
@@ -86,6 +86,116 @@
       "lang": "en",
       "searchUrl": "https://www2.hm.com/en_my/search-results.html?q={q}",
       "checked": "blockedForBots"
+    },
+    {
+      "id": "jdsports",
+      "name": "JD Sports",
+      "lang": "en",
+      "searchUrl": "https://www.jdsports.my/search?q={q}",
+      "checked": "opened",
+      "only": [
+        "whiteSneakers",
+        "sportShoes",
+        "sandals",
+        "tshirt",
+        "graphicTee",
+        "polo",
+        "hoodie",
+        "joggers",
+        "shorts",
+        "lightJacket",
+        "cap",
+        "backpack"
+      ],
+      "words": {
+        "tshirt": "t-shirt",
+        "shorts": "shorts",
+        "lightJacket": "jacket",
+        "whiteSneakers": "sneakers",
+        "cap": "cap"
+      }
+    },
+    {
+      "id": "sportsdirect",
+      "name": "Sports Direct",
+      "lang": "en",
+      "searchUrl": "https://www.sportsdirect.com.my/search?q={q}",
+      "checked": "opened",
+      "only": [
+        "whiteSneakers",
+        "sportShoes",
+        "sandals",
+        "tshirt",
+        "graphicTee",
+        "polo",
+        "hoodie",
+        "joggers",
+        "shorts",
+        "lightJacket",
+        "cap",
+        "backpack"
+      ],
+      "words": {
+        "tshirt": "t-shirt",
+        "shorts": "shorts",
+        "lightJacket": "jacket",
+        "whiteSneakers": "sneakers",
+        "cap": "cap"
+      }
+    },
+    {
+      "id": "bata",
+      "name": "Bata",
+      "lang": "en",
+      "searchUrl": "https://www.bata.com/my/search?q={q}",
+      "checked": "opened",
+      "only": [
+        "loafers",
+        "dressShoes",
+        "flats",
+        "lowHeels",
+        "sandals",
+        "whiteSneakers",
+        "sportShoes"
+      ],
+      "words": {
+        "whiteSneakers": "sneakers",
+        "dressShoes": "dress shoes",
+        "lowHeels": "heels",
+        "flats": "flats"
+      }
+    },
+    {
+      "id": "aldo",
+      "name": "ALDO",
+      "lang": "en",
+      "searchUrl": "https://www.aldoshoes.com.my/search?q={q}",
+      "checked": "opened",
+      "only": [
+        "loafers",
+        "dressShoes",
+        "flats",
+        "lowHeels",
+        "sandals",
+        "whiteSneakers"
+      ],
+      "words": {
+        "whiteSneakers": "sneakers",
+        "dressShoes": "dress shoes",
+        "lowHeels": "heels",
+        "flats": "flats"
+      }
+    },
+    {
+      "id": "crocs",
+      "name": "Crocs",
+      "lang": "en",
+      "searchUrl": "https://www.crocs.com.my/search?q={q}",
+      "checked": "opened",
+      "only": [
+        "sandals"
+      ],
+      "words": {}
     }
   ],
   "maps": [
@@ -106,6 +216,9 @@
     "UNIQLO",
     "Padini Concept Store",
     "Brands Outlet",
-    "H&M"
+    "H&M",
+    "JD Sports",
+    "Sports Direct",
+    "Bata"
   ]
 }

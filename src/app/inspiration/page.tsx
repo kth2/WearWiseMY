@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { MessageKey } from '@/i18n';
 import { HERO, REGIONS, REGION_LABEL, STYLES, coverFor, imageById, imagesFor, sectionFromProfile, type Region, type Section } from '@/data/inspiration';
+import { MyInspirationPanel } from '@/features/inspiration/MyInspirationPanel';
+import { SavedPins } from '@/features/inspiration/SavedPins';
 import { FallbackCover, InspoImage } from '@/features/inspiration/InspoImage';
 
 const SECTIONS: Section[] = ['all', 'women', 'men'];
@@ -16,6 +18,11 @@ export default function InspirationPage() {
   const section = picked ?? sectionFromProfile(profile?.section);
   const hero = imageById(HERO[section]);
   const regions = region === 'all' ? REGIONS : [region];
+
+  // The panel is drawn after the page loads, so the browser cannot jump to it by itself.
+  useEffect(() => {
+    if (profile && window.location.hash === '#mine') document.getElementById('mine')?.scrollIntoView();
+  }, [profile]);
 
   return (
     <main>
@@ -30,7 +37,10 @@ export default function InspirationPage() {
         </Link>
       </header>
 
-      <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label={t('inspiration.filterRegion')}>
+      <MyInspirationPanel section={section === 'all' ? 'any' : section} />
+      <SavedPins />
+
+      <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label={t('inspiration.filterRegion')}>
         <button type="button" className="chip" aria-pressed={region === 'all'} onClick={() => setRegion('all')}>
           {t('inspiration.region.all')}
         </button>

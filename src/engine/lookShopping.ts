@@ -1,7 +1,7 @@
 import { CATALOG, COLOUR_WORDS, FABRIC_WORDS, FIT_WORDS, GENDER_WORDS } from '@/data/catalog';
 import type { Look, LookPiece } from '@/data/looks';
 import type { MeasurementType } from '@/db/types';
-import { RETAILERS, categoryPage, searchUrl, type Retailer } from './search';
+import { categoryPage, retailersFor, searchUrl, shortQuery, type Retailer } from './search';
 import { buildSpec, type ShoppingSpec } from './shoppingSpec';
 import { sizeHints } from './sizing';
 
@@ -14,6 +14,7 @@ export const toSection = (s: LookSection): 'womenswear' | 'menswear' => (s === '
 
 /** Search words for one piece at one shop. */
 export function pieceQuery(piece: LookPiece, section: LookSection, retailer: Retailer, look: Look): string {
+  if (retailer.only) return shortQuery(retailer, piece.catalog, piece.colour, toSection(section));
   const lang = retailer.lang;
   const entry = CATALOG[piece.catalog];
   const accessory = entry.sizeKind === 'none';
@@ -35,9 +36,12 @@ export interface PieceLink {
 }
 
 export function pieceLinks(piece: LookPiece, section: LookSection, look: Look): PieceLink[] {
-  return look.shops
-    .map((id) => RETAILERS.find((r) => r.id === id))
-    .filter((r): r is Retailer => Boolean(r))
+  const all = retailersFor(piece.catalog);
+  // Every shop is offered: first the specialists for this piece, then those that suit the look, then the rest.
+  const shoes = CATALOG[piece.catalog].sizeKind === 'shoes';
+  const rank = (r: Retailer) => (shoes && r.only ? -1 : look.shops.includes(r.id) ? look.shops.indexOf(r.id) : look.shops.length);
+  return [...all]
+    .sort((a, b) => rank(a) - rank(b))
     .map((retailer) => ({
       retailer,
       url: searchUrl(retailer, pieceQuery(piece, section, retailer, look)),

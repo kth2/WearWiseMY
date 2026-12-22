@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { PageHeader } from '@/components/PageHeader';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { MessageKey } from '@/i18n';
@@ -11,6 +12,8 @@ import { sideForLook } from '@/data/looks';
 import { FallbackCover, InspoImage } from '@/features/inspiration/InspoImage';
 import { PinterestPanel } from '@/features/inspiration/PinterestPanel';
 import { ShopTheLook } from '@/features/inspiration/ShopTheLook';
+import { myInspirationFor } from '@/features/inspiration/myInspiration';
+import { OwnImage } from '@/features/inspiration/OwnImage';
 import { MyInspirationPanel } from '@/features/inspiration/MyInspirationPanel';
 
 const SECTIONS: Section[] = ['all', 'women', 'men'];
@@ -24,6 +27,8 @@ function StyleView() {
   const section = picked ?? sectionFromProfile(profile?.section);
   const lookSection = section === 'all' ? sideForLook(profile?.section, style?.id ?? '', 0) : section;
 
+  const mine = useLiveQuery(() => myInspirationFor(style?.id ?? '-'), [style?.id]) ?? [];
+
   if (!style) {
     return (
       <main>
@@ -32,6 +37,8 @@ function StyleView() {
     );
   }
   const images = imagesFor(style.id, section);
+  const own = mine.filter((m) => section === 'all' || m.section === 'any' || m.section === section);
+  const itemClass = `shrink-0 snap-start ${images.length + own.length > 1 ? 'w-[82%]' : 'w-full'}`;
 
   return (
     <main>
@@ -43,15 +50,21 @@ function StyleView() {
           </button>
         ))}
       </div>
-      {images.length === 0 ? (
+      {images.length + own.length === 0 ? (
         <div className="mx-5 mt-4" data-testid="no-photos">
           <FallbackCover region={style.region} alt={t(style.title)} className="aspect-[3/4] w-1/2 rounded-xl object-cover" />
           <p className="mt-2 text-sm text-muted">{t('inspiration.noneInSection')}</p>
         </div>
       ) : null}
       <ul className="no-scrollbar mt-4 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5" data-testid="style-photos">
+        {own.map((m) => (
+          <li key={`own-${m.id}`} className={itemClass}>
+            <OwnImage photoId={m.photoId} alt={t('myInspo.title')} className="aspect-[3/4] w-full rounded-3xl object-cover" />
+            <p className="mt-1 text-xs text-muted">{t('myInspo.mine')}</p>
+          </li>
+        ))}
         {images.map((img) => (
-          <li key={img.id} className={`shrink-0 snap-start ${images.length > 1 ? 'w-[82%]' : 'w-full'}`}>
+          <li key={img.id} className={itemClass}>
             <InspoImage image={img} alt={t('todayLook.photoAlt', { style: t(style.title) })} eager className="aspect-[3/4] w-full rounded-3xl bg-soft object-cover" />
             <p className="mt-1 text-xs text-muted" data-testid="photo-credit">
               {t('inspiration.credit', { name: img.photographer, source: 'Pexels' })} ·{' '}
@@ -67,7 +80,7 @@ function StyleView() {
         ))}
       </ul>
       <ShopTheLook style={style} section={lookSection} onSection={setSection} />
-      <MyInspirationPanel style={style} section={lookSection} />
+      <MyInspirationPanel styleId={style.id} section={lookSection} />
       <PinterestPanel style={style} section={section} />
       <p className="mx-5 mt-4 mb-6 text-xs text-muted">
         <Link href="/inspiration/credits/" className="text-accent">

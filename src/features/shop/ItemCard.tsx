@@ -7,7 +7,7 @@ import { garmentPhoto, sideFromSection } from '@/data/garments';
 import { useI18n } from '@/i18n/I18nProvider';
 import { translate, type MessageKey } from '@/i18n';
 import { labelKey } from '@/features/profile/labels';
-import { RETAILERS, categoryPage, keywords, nextTier, searchUrl, type Tier } from '@/engine/search';
+import { RETAILERS, categoryPage, keywords, nextTier, retailersFor, searchUrl, shortQuery, type Retailer, type Tier } from '@/engine/search';
 import { formatSizeHint, specText } from '@/engine/shoppingSpec';
 import { catalogEntry, type CatalogId } from '@/data/catalog';
 import type { KeywordOverride, Section } from '@/db/types';
@@ -40,6 +40,9 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
     zh: override?.zh ?? keywords(src, section, 'zh', tier),
     en: override?.en ?? keywords(src, section, 'en', tier),
   };
+  const shops = retailersFor(catalog);
+  // Words the user typed are used everywhere; otherwise small shops get their own short search.
+  const queryFor = (r: Retailer) => (r.lang === 'zh' ? kw.zh : r.only && !override?.en ? shortQuery(r, catalog, tier === 'loose' ? undefined : colours[0], section) : kw.en);
   const sizeKind = catalogEntry(catalog).sizeKind;
   const testId = `item-${item.id}`;
 
@@ -107,10 +110,10 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
         <div className="mt-3 border-t border-line pt-3">
           {row.colourReplaced ? <p className="mb-2 text-xs text-muted">{t('shop.colourReplaced')}</p> : null}
           <div className="grid grid-cols-2 gap-2">
-            {RETAILERS.map((r) => (
+            {shops.map((r) => (
               <ShopLink
                 key={r.id}
-                href={searchUrl(r, r.lang === 'zh' ? kw.zh : kw.en)}
+                href={searchUrl(r, queryFor(r))}
                 onOpen={() => setLastRetailer(r.id)}
                 className="flex min-h-11 items-center justify-between gap-1 rounded-xl bg-soft px-3 text-sm font-semibold text-accent"
                 testId={`link-${r.id}`}
@@ -121,7 +124,7 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
             ))}
           </div>
           <div className="mt-1 flex flex-wrap gap-x-4">
-            {RETAILERS.map((r) => {
+            {shops.map((r) => {
               const url = categoryPage(r, catalog, section);
               return url ? (
                 <a key={r.id} href={url} target="_blank" rel="noopener noreferrer" className="min-h-11 py-3 text-xs text-accent underline" data-testid={`category-${r.id}`}>
@@ -129,7 +132,7 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
                 </a>
               ) : null;
             })}
-            {RETAILERS.filter((r) => r.officialStore).map((r) => (
+            {shops.filter((r) => r.officialStore).map((r) => (
               <a key={`${r.id}-store`} href={r.officialStore!.url} target="_blank" rel="noopener noreferrer" className="min-h-11 py-3 text-xs text-accent underline" data-testid={`store-${r.id}`}>
                 {t('shop.officialStore', { name: r.officialStore!.name })}
               </a>
