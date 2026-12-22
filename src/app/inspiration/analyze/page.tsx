@@ -13,7 +13,7 @@ import { IMAGES, imageSrc, styleById } from '@/data/inspiration';
 import type { LookSection } from '@/engine/lookShopping';
 import { getAiConfig } from '@/features/ai/settings';
 import { blobToAiImage, lookFromImage, type ImageLook } from '@/features/ai/lookFromImage';
-import { addMyInspiration, myInspirationPhoto, shrinkImage } from '@/features/inspiration/myInspiration';
+import { NO_STYLE, addMyInspiration, maybeImage, myInspirationPhoto, shrinkImage } from '@/features/inspiration/myInspiration';
 import { ShopTheLook } from '@/features/inspiration/ShopTheLook';
 import { useObjectUrl } from '@/features/inspiration/useObjectUrl';
 
@@ -56,11 +56,12 @@ function AnalyzeView() {
 
   async function pick(file: File | undefined) {
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setError('myInspo.error.notImage');
+    const small = maybeImage(file) ? await shrinkImage(file) : null;
+    if (!small) {
+      setError(maybeImage(file) ? 'myInspo.error.unreadable' : 'myInspo.error.notImage');
       return;
     }
-    setBlob(await shrinkImage(file));
+    setBlob(small);
     setFromUpload(true);
     setResult(null);
     setError(null);
@@ -78,9 +79,10 @@ function AnalyzeView() {
   }
 
   async function save() {
-    if (!blob || !result) return;
-    const r = await addMyInspiration(result.styleId, blob, result.section);
-    if (!('error' in r)) setSaved(true);
+    if (!blob) return;
+    const r = await addMyInspiration(result?.styleId ?? NO_STYLE, blob, result?.section ?? 'any');
+    if ('error' in r) setError(`myInspo.error.${r.error}` as MessageKey);
+    else setSaved(true);
   }
 
   const style = result ? styleById(result.styleId) : undefined;
@@ -94,6 +96,12 @@ function AnalyzeView() {
         <div className="mt-3">
           <FilePick label={t(url ? 'analyze.pickOther' : 'analyze.pick')} accept="image/*" onPick={(f) => void pick(f)} testId="analyze-file" />
         </div>
+        {fromUpload && url && !saved ? (
+          <button type="button" className="min-h-11 text-sm font-semibold text-accent" onClick={() => void save()} data-testid="analyze-save">
+            {t(result ? 'analyze.save' : 'analyze.saveOnly')}
+          </button>
+        ) : null}
+        {saved ? <p className="mt-2 text-sm font-semibold text-accent" role="status">{t('myInspo.added')}</p> : null}
       </div>
 
       <div className="mx-5 mt-4 rounded-xl bg-card p-3 text-xs text-muted" data-testid="analyze-disclosure">
@@ -129,12 +137,6 @@ function AnalyzeView() {
               <Link href={`/inspiration/style/?id=${style.id}&s=${result.section}`} className="text-accent underline">
                 {t('analyze.openStyle')}
               </Link>
-              {fromUpload && !saved ? (
-                <button type="button" className="text-accent underline" onClick={() => void save()} data-testid="analyze-save">
-                  {t('analyze.save')}
-                </button>
-              ) : null}
-              {saved ? <span className="text-muted" role="status">{t('myInspo.added')}</span> : null}
             </div>
           </div>
           <ShopTheLook style={style} section={result.section} pieces={result.pieces} />

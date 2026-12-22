@@ -4,7 +4,7 @@ import { STYLES as PROFILE_STYLES } from '@/data/profileOptions';
 import { FITS } from '@/data/profileOptions';
 import { STYLES } from '@/data/inspiration';
 import { DEFAULT_LOOKS, LOOKS, PROFILE_STYLE_LOOKS, lookCandidates, looksForToday } from '@/data/looks';
-import { RETAILERS } from '@/engine/search';
+import { RETAILERS, retailersFor } from '@/engine/search';
 import { pieceLinks, pieceQuery, pieceSpec } from '@/engine/lookShopping';
 import { ITEM_META } from '@/data/wardrobe';
 import zh from '@/i18n/zh.json';
@@ -92,11 +92,22 @@ describe('shop links for a piece', () => {
     expect(pieceQuery(watch, 'men', retailer('shopee'), LOOKS['kr-minimal']!)).toBe('korean style minimalist watch black');
   });
 
-  it('links every shop of the look, with UNIQLO category pages as backup', () => {
+  it('links every shop that sells the piece, those that suit the look first, with UNIQLO category pages as backup', () => {
     const links = pieceLinks(tee, 'men', look);
-    expect(links.map((l) => l.retailer.id)).toEqual(look.shops);
+    const ids = links.map((l) => l.retailer.id);
+    expect(ids.slice(0, look.shops.length)).toEqual(look.shops);
+    expect([...ids].sort()).toEqual(retailersFor('tshirt').map((r) => r.id).sort());
+    expect(ids).toContain('jdsports');
+    expect(ids).not.toContain('bata');
     expect(links[0]!.url).toBe('https://www.uniqlo.com/my/en/search?q=men%20relaxed%20fit%20plain%20crew%20neck%20t-shirt%20black');
     expect(links[0]!.fallback).toBe('https://www.uniqlo.com/my/en/men/tops');
+  });
+
+  it('puts shoe shops first for shoes, with short searches', () => {
+    const shoes = { ...tee, catalog: 'whiteSneakers' as const, colour: 'white' };
+    const links = pieceLinks(shoes, 'men', look);
+    expect(links.slice(0, 4).map((l) => l.retailer.id)).toEqual(['jdsports', 'sportsdirect', 'bata', 'aldo']);
+    expect(links[0]!.url).toBe('https://www.jdsports.my/search?q=men%20sneakers%20white');
   });
 
   it('builds a shopping-list spec with size hints from measurements', () => {

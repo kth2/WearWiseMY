@@ -48,9 +48,28 @@ export interface Retailer {
   categoryPages?: Partial<Record<'menswear' | 'womenswear', Partial<Record<'tops' | 'bottoms' | 'shirts', string>>>>;
   /** The brand's official store on a marketplace, as a backup link. */
   officialStore?: { name: string; url: string };
+  /** The kinds of clothes this shop sells. Left out: everything. */
+  only?: CatalogId[];
+  /** The shop's own word for a kind; these shops find more with a short search. */
+  words?: Partial<Record<CatalogId, string>>;
 }
 
 export const RETAILERS = retailersData.retailers as Retailer[];
+
+const SHOES = new Set<string>(Object.entries(CATALOG).filter(([, e]) => e.sizeKind === 'shoes').map(([id]) => id));
+
+/** The shops worth opening for a kind of clothes. For shoes, shoe and sports shops come first. */
+export function retailersFor(catalog: CatalogId): Retailer[] {
+  const sells = RETAILERS.filter((r) => !r.only || r.only.includes(catalog));
+  return SHOES.has(catalog) ? [...sells.filter((r) => r.only), ...sells.filter((r) => !r.only)] : sells;
+}
+
+/** Search words for shops with a small range of their own: gender, their word for the kind, colour. */
+export function shortQuery(retailer: Retailer, catalog: CatalogId, colour: string | undefined, section: Section): string {
+  const gender = section === 'any' || catalogEntry(catalog).sizeKind === 'none' ? undefined : GENDER_WORDS[section].en;
+  return join('en', [gender, retailer.words?.[catalog] ?? CATALOG[catalog].words.en, colour ? COLOUR_WORDS[colour]?.en : undefined]);
+}
+
 export const MAPS = retailersData.maps as { id: string; name: string; url: string; checked: string }[];
 export const STORES = retailersData.stores as string[];
 

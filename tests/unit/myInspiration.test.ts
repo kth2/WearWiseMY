@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import Dexie from 'dexie';
 import { Blob as NodeBlob } from 'node:buffer';
 import { WearWiseDB, setDbForTests } from '@/db/schema';
-import { addMyInspiration, cleanLink, myInspirationFor, myInspirationPhoto, removeMyInspiration, MAX_BYTES } from '@/features/inspiration/myInspiration';
+import { addMyInspiration, allMyInspiration, cleanLink, myInspirationFor, myInspirationPhoto, removeMyInspiration, updateMyInspiration, MAX_BYTES } from '@/features/inspiration/myInspiration';
 import { exportAll } from '@/features/data/backup';
 
 // jsdom's Blob does not survive fake-indexeddb's structured clone; browsers' does. Use Node's here.
@@ -43,6 +43,24 @@ describe('my inspiration', () => {
     expect(await addMyInspiration('jp-casual', new Blob(['x'], { type: 'text/plain' }), 'any')).toEqual({ error: 'notImage' });
     const big = { type: 'image/jpeg', size: MAX_BYTES + 1 } as Blob;
     expect(await addMyInspiration('jp-casual', big, 'any')).toEqual({ error: 'tooBig' });
+  });
+
+  it('accepts a picture whose type the phone does not say, and finds it among all pictures', async () => {
+    expect(await addMyInspiration('', new Blob([new Uint8Array(4)]), 'any')).toHaveProperty('id');
+    await addMyInspiration('jp-casual', png(), 'men');
+    expect(await allMyInspiration()).toHaveLength(2);
+  });
+
+  it('says so when the picture could not be stored', async () => {
+    db.close();
+    expect(await addMyInspiration('jp-casual', png(), 'any')).toEqual({ error: 'notSaved' });
+  });
+
+  it('adds the kind and the source afterwards', async () => {
+    const r = (await addMyInspiration('jp-casual', png(), 'any')) as { id: number };
+    await updateMyInspiration(r.id, { section: 'men' });
+    await updateMyInspiration(r.id, { link: 'Look https://pin.it/abc' });
+    expect((await allMyInspiration())[0]).toMatchObject({ section: 'men', link: 'https://pin.it/abc' });
   });
 
   it('keeps only http(s) links', () => {

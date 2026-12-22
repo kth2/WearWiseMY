@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -36,17 +37,45 @@ test('My inspiration: add a picture to a style, then remove it', async ({ page }
   const panel = page.getByTestId('my-inspo');
   await expect(panel).toContainText('还没有加图片');
   await page.getByTestId('my-inspo-file').setInputFiles(PICTURE);
+  // Saved by choosing it; there is no second button to forget.
+  await expect(panel.getByRole('status')).toHaveText('存好了，在「我的灵感」里。');
   await page.getByTestId('my-inspo-link').fill('看这个 https://pin.it/1hW6CHqPe');
-  await page.getByTestId('my-inspo-add').click();
-  await expect(panel.getByRole('status')).toHaveText('已加入「我的灵感」。');
+  await page.getByTestId('my-inspo-save-link').click();
   const item = page.getByTestId('my-inspo-item');
   await expect(item).toHaveCount(1);
   await expect(item.locator('img')).toHaveAttribute('src', /^blob:/);
   await expect(item.getByRole('link', { name: /来源/ })).toHaveAttribute('href', 'https://pin.it/1hW6CHqPe');
   await page.reload();
   await expect(page.getByTestId('my-inspo-item')).toHaveCount(1);
+  await expect(page.getByTestId('style-photos').getByTestId('own-image')).toHaveCount(1);
+  // It is also on the home screen and on the inspiration page.
+  await page.goto('/');
+  await page.getByTestId('inspiration-strip').getByTestId('own-image').click();
+  await expect(page).toHaveURL(/\/inspiration\/#mine$/);
+  await expect(page.getByTestId('my-inspo-item').getByRole('link', { name: '日系上班' })).toBeVisible();
+  // Removing asks once more.
+  await page.getByTestId('my-inspo-remove').click();
+  await expect(page.getByTestId('my-inspo-item')).toHaveCount(1);
   await page.getByTestId('my-inspo-remove').click();
   await expect(page.getByTestId('my-inspo-item')).toHaveCount(0);
+});
+
+test('My inspiration: large photos and photos without a type are kept; unreadable ones say so', async ({ page }) => {
+  await start(page);
+  await page.goto('/inspiration/');
+  const panel = page.getByTestId('my-inspo');
+  const picture = readFileSync(PICTURE);
+  const file = page.getByTestId('my-inspo-file');
+  await file.setInputFiles({ name: 'big.webp', mimeType: 'image/webp', buffer: Buffer.concat([picture, Buffer.alloc(9_000_000)]) });
+  await expect(page.getByTestId('my-inspo-item')).toHaveCount(1);
+  await file.setInputFiles({ name: 'photo', mimeType: '', buffer: picture });
+  await expect(page.getByTestId('my-inspo-item')).toHaveCount(2);
+  await file.setInputFiles({ name: 'photo.heic', mimeType: 'image/heic', buffer: Buffer.alloc(2000, 7) });
+  await expect(panel.getByRole('alert')).toContainText('没有存到');
+  await expect(page.getByTestId('my-inspo-item')).toHaveCount(2);
+  await page.reload();
+  await expect(page.getByTestId('my-inspo-item').getByTestId('own-image')).toHaveCount(2);
+  for (const w of await page.getByTestId('own-image').evaluateAll((els) => els.map((e) => (e as HTMLImageElement).naturalWidth))) expect(w).toBeGreaterThan(0);
 });
 
 test('AI picture reader (Agnes mocked): sends the picture only on tap, links pieces to shops', async ({ page }) => {
