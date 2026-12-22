@@ -170,10 +170,10 @@ function OutfitCard({ outfit, index, occasion, tt }: { outfit: Outfit; index: nu
       </ul>
       {outfit.recentIds.length ? <p className="px-4 pt-3 text-xs text-muted">{t('today.recentNote')}</p> : null}
       <div className="flex flex-wrap items-center gap-2 px-4 pt-4">
-        <button type="button" className="btn-primary flex-1 whitespace-nowrap" onClick={() => void logWear(ids).then(() => setNote(t('today.wornLogged')))}>
+        <button type="button" className="btn-primary w-full" onClick={() => void logWear(ids).then(() => setNote(t('today.wornLogged')))}>
           {t('today.wearToday')}
         </button>
-        <button type="button" className="btn-secondary" onClick={() => void ensureSaved().then(() => setNote(t('today.saved')))}>
+        <button type="button" className="btn-secondary flex-1" onClick={() => void ensureSaved().then(() => setNote(t('today.saved')))}>
           {t('today.save')}
         </button>
         <IconButton label={t('today.like')} path="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" onClick={() => void ensureSaved().then((id) => rateOutfit(id, 1)).then(() => setNote(t('today.thanksLike')))} />
