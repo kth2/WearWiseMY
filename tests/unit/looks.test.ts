@@ -3,7 +3,7 @@ import { CATALOG, COLOUR_WORDS, FABRICS } from '@/data/catalog';
 import { STYLES as PROFILE_STYLES } from '@/data/profileOptions';
 import { FITS } from '@/data/profileOptions';
 import { STYLES } from '@/data/inspiration';
-import { DEFAULT_LOOKS, LOOKS, PROFILE_STYLE_LOOKS, lookCandidates, lookOfTheDay } from '@/data/looks';
+import { DEFAULT_LOOKS, LOOKS, PROFILE_STYLE_LOOKS, lookCandidates, looksForToday } from '@/data/looks';
 import { RETAILERS } from '@/engine/search';
 import { pieceLinks, pieceQuery, pieceSpec } from '@/engine/lookShopping';
 import { ITEM_META } from '@/data/wardrobe';
@@ -60,12 +60,20 @@ describe("today's look", () => {
   });
 
   it('is the same all day and moves on with "another one"', () => {
-    const c = ['a', 'b', 'c'];
     const morning = new Date(2026, 11, 20, 8);
     const night = new Date(2026, 11, 20, 23);
-    expect(lookOfTheDay(c, morning)).toBe(lookOfTheDay(c, night));
-    expect(lookOfTheDay(c, morning, 1)).not.toBe(lookOfTheDay(c, morning));
-    expect(lookOfTheDay(c, new Date(2026, 11, 21, 8))).toBe(lookOfTheDay(c, morning, 1));
+    const on = (d: Date) => looksForToday('daily', [], null, d);
+    expect(new Set(on(morning)).size).toBe(on(morning).length);
+    expect(on(morning)).toEqual(on(night));
+    expect(on(new Date(2026, 11, 21, 8))[0]).toBe(on(morning)[1]);
+  });
+
+  it('shows the user\'s own styles for the occasion before the others, whatever the day', () => {
+    for (let day = 1; day <= 7; day++) {
+      const work = looksForToday('work', ['korean'], 'men', new Date(2026, 11, day));
+      expect(work[0]).toBe('kr-office');
+      expect(work).toContain('business');
+    }
   });
 });
 

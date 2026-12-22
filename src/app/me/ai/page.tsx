@@ -80,10 +80,10 @@ function AiForm({ initial }: { initial: AiConfig | null }) {
         <legend className="text-sm font-semibold text-ink">{t('ai.provider')}</legend>
         <div className="mt-2 grid gap-2">
           {PROVIDERS.map((p) => (
-            <label key={p} className={`flex min-h-11 cursor-pointer flex-col justify-center rounded-md border px-3 py-2 text-sm ${provider === p ? 'border-ink bg-ink text-paper' : 'border-line bg-card text-ink'}`}>
+            <label key={p} className={`flex min-h-11 cursor-pointer flex-col justify-center rounded-xl border px-3 py-2 text-sm ${provider === p ? 'border-accent bg-accent text-white' : 'border-line bg-card text-ink'}`}>
               <input type="radio" name="provider" className="sr-only" checked={provider === p} onChange={() => setProvider(p)} />
               <span>{t(`ai.provider.${p}` as MessageKey)}</span>
-              <span className={`text-xs ${provider === p ? 'text-paper/80' : 'text-muted'}`}>{t(`ai.providerHint.${p}` as MessageKey)}</span>
+              <span className={`text-xs ${provider === p ? 'text-white/85' : 'text-muted'}`}>{t(`ai.providerHint.${p}` as MessageKey)}</span>
             </label>
           ))}
         </div>
@@ -91,7 +91,7 @@ function AiForm({ initial }: { initial: AiConfig | null }) {
 
       <label className="mt-5 block">
         <span className="text-sm font-semibold text-ink">{t('ai.model')}</span>
-        <input value={model} onChange={(e) => setModel(e.target.value)} placeholder={DEFAULT_MODEL[provider]} className="mt-1 block min-h-11 w-full rounded-md border border-line bg-paper px-3" data-testid="ai-model" />
+        <input value={model} onChange={(e) => setModel(e.target.value)} placeholder={DEFAULT_MODEL[provider]} className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-paper px-3" data-testid="ai-model" />
         <span className="mt-1 block text-xs text-muted">{t('ai.modelHint', { model: DEFAULT_MODEL[provider] })}</span>
       </label>
       <div className="mt-2">
@@ -99,19 +99,19 @@ function AiForm({ initial }: { initial: AiConfig | null }) {
           {t(finding ? 'ai.models.finding' : 'ai.models.find')}
         </button>
         {modelError ? (
-          <p className="mt-2 text-xs text-accent" role="alert" data-testid="ai-models-error">
+          <p className="mt-2 text-xs text-like" role="alert" data-testid="ai-models-error">
             {t(modelError)}
           </p>
         ) : null}
         {models && models.provider === provider ? (
-          <div className="mt-3 rounded-md border border-line p-3" data-testid="ai-models">
+          <div className="mt-3 rounded-xl border border-line p-3" data-testid="ai-models">
             <p className="text-xs text-muted">{t(models.builtIn ? 'ai.models.builtIn' : 'ai.models.count', { n: models.list.length })}</p>
             <input
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder={t('ai.models.search')}
               aria-label={t('ai.models.search')}
-              className="mt-2 block min-h-11 w-full rounded-md border border-line bg-paper px-3 text-sm"
+              className="mt-2 block min-h-11 w-full rounded-xl border border-line bg-paper px-3 text-sm"
               data-testid="ai-models-search"
             />
             <div className="mt-2 flex flex-wrap gap-2">
@@ -132,7 +132,7 @@ function AiForm({ initial }: { initial: AiConfig | null }) {
                 <li key={m.id}>
                   <button
                     type="button"
-                    className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-2 text-left text-sm ${model === m.id ? 'bg-ink text-paper' : 'bg-card text-ink'}`}
+                    className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-2 text-left text-sm ${model === m.id ? 'bg-accent text-white' : 'bg-card text-ink'}`}
                     onClick={() => {
                       setModel(m.id);
                       setStatus({ key: 'ai.models.picked', vars: { model: m.id } });
@@ -155,7 +155,7 @@ function AiForm({ initial }: { initial: AiConfig | null }) {
       {provider === 'ollama' ? (
         <label className="mt-5 block">
           <span className="text-sm font-semibold text-ink">{t('ai.endpoint')}</span>
-          <input value={endpoint} onChange={(e) => setEndpoint(e.target.value)} placeholder={DEFAULT_OLLAMA_ENDPOINT} className="mt-1 block min-h-11 w-full rounded-md border border-line bg-paper px-3" data-testid="ai-endpoint" />
+          <input value={endpoint} onChange={(e) => setEndpoint(e.target.value)} placeholder={DEFAULT_OLLAMA_ENDPOINT} className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-paper px-3" data-testid="ai-endpoint" />
           <span className="mt-1 block text-xs text-muted">{t('ai.ollamaNote')}</span>
         </label>
       ) : null}
@@ -163,7 +163,7 @@ function AiForm({ initial }: { initial: AiConfig | null }) {
       {NEEDS_KEY[provider] ? (
         <label className="mt-5 block">
           <span className="text-sm font-semibold text-ink">{t('ai.key')}</span>
-          <input type="password" autoComplete="off" value={key} onChange={(e) => setKeyText(e.target.value)} placeholder={hasKey ? t('ai.keySet') : ''} className="mt-1 block min-h-11 w-full rounded-md border border-line bg-paper px-3" data-testid="ai-key" />
+          <input type="password" autoComplete="off" value={key} onChange={(e) => setKeyText(e.target.value)} placeholder={hasKey ? t('ai.keySet') : ''} className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-paper px-3" data-testid="ai-key" />
           <span className="mt-1 block text-xs text-accent">{t('ai.keyWarning')}</span>
         </label>
       ) : null}

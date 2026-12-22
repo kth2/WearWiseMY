@@ -5,20 +5,22 @@ test.use({ locale: 'zh-CN' });
 async function start(page: Page) {
   await page.goto('/');
   await page.getByRole('dialog').getByRole('button').click();
-  await page.getByRole('link', { name: '稍后再填' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今日穿搭');
+  await page.getByRole('link', { name: '先逛逛' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天要去哪？');
 }
 
 test('without AI: rule recommendations, three looks with shop links', async ({ page }) => {
   await start(page);
   await page.getByTestId('recommend-link').click();
   await expect(page.getByTestId('recommend-no-ai')).toBeVisible();
+  await expect(page.getByTestId('recommend-run')).toHaveCount(0);
   await page.getByRole('button', { name: '上班', exact: true }).click();
-  await page.getByTestId('recommend-run').click();
-  await expect(page.getByTestId('recommend-source')).toContainText('按规则推荐');
+  await expect(page.getByTestId('recommend-source')).toBeVisible();
   const looks = page.getByTestId('recommend-look');
   await expect(looks).toHaveCount(3);
   await expect(looks.first().getByTestId('look-piece').first()).toBeVisible();
+  await expect(looks.first().getByTestId('look-link-uniqlo')).toHaveCount(0);
+  await looks.first().getByTestId('look-open').first().click();
   await expect(looks.first().getByTestId('look-link-uniqlo').first()).toHaveAttribute('href', /uniqlo/);
 });
 
@@ -50,7 +52,7 @@ test('with AI (Agnes mocked): sends only the profile choices, shows AI looks', a
   await expect(page.getByTestId('recommend-facts')).toContainText('"occasion": "daily"');
   await page.getByTestId('recommend-note').fill('公司冷气很冷');
   await page.getByTestId('recommend-run').click();
-  await expect(page.getByTestId('recommend-source')).toContainText('由 AI');
+  await expect(page.getByTestId('recommend-source')).toContainText('AI 看了你的喜好');
   const looks = page.getByTestId('recommend-look');
   await expect(looks).toHaveCount(2);
   await expect(looks.first()).toContainText('冷气房通勤');

@@ -51,7 +51,7 @@ export function AgeForm({ onDone, doneLabel, onSkip }: FormProps) {
         <legend className="text-sm font-semibold text-ink">{t('age.how')}</legend>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {(['dob', 'manual'] as const).map((m) => (
-            <label key={m} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full border text-sm ${mode === m ? 'border-ink bg-ink text-paper' : 'border-line bg-card text-ink'}`}>
+            <label key={m} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full border text-sm ${mode === m ? 'border-accent bg-accent text-white' : 'border-line bg-card text-ink'}`}>
               <input type="radio" name="age-mode" className="sr-only" checked={mode === m} onChange={() => setMode(m)} />
               {t(m === 'dob' ? 'age.useDob' : 'age.useManual')}
             </label>
@@ -62,13 +62,13 @@ export function AgeForm({ onDone, doneLabel, onSkip }: FormProps) {
       {mode === 'dob' ? (
         <label className="mt-5 block">
           <span className="text-sm text-ink">{t('age.dob')}</span>
-          <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} className="mt-1 block min-h-11 w-full rounded-md border border-line bg-card px-3" />
+          <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-card px-3" />
           <span className="mt-1 block text-xs text-muted">{t('age.dobNote')}</span>
         </label>
       ) : (
         <label className="mt-5 block">
           <span className="text-sm text-ink">{t('age.manual')}</span>
-          <input type="number" inputMode="numeric" min={18} max={110} value={manual} onChange={(e) => setManual(e.target.value)} className="mt-1 block min-h-11 w-full rounded-md border border-line bg-card px-3" />
+          <input type="number" inputMode="numeric" min={18} max={110} value={manual} onChange={(e) => setManual(e.target.value)} className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-card px-3" />
           <span className="mt-1 block text-xs text-muted">{t('age.manualNote')}</span>
         </label>
       )}

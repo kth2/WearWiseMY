@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { FilePick } from '@/components/FilePick';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { MessageKey } from '@/i18n';
 import { getDb } from '@/db/schema';
@@ -20,7 +21,7 @@ function Thumb({ entry, alt }: { entry: MyInspiration; alt: string }) {
   const blob = useLiveQuery(async () => (await getDb().photos.get(entry.photoId))?.blob, [entry.photoId]);
   const url = useObjectUrl(blob);
   return (
-    <li className="rounded-md bg-card p-2" data-testid="my-inspo-item">
+    <li className="rounded-2xl bg-paper p-2" data-testid="my-inspo-item">
       {url ? <img src={url} alt={alt} className="aspect-[3/4] w-full rounded object-cover" /> : <div className="aspect-[3/4] w-full rounded bg-line" />}
       <p className="mt-1 text-xs text-muted">{t(`myInspo.section.${entry.section}` as MessageKey)}</p>
       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
@@ -68,23 +69,13 @@ export function MyInspirationPanel({ style, section }: { style: InspirationStyle
   }
 
   return (
-    <section className="mx-5 mt-6 rounded-xl border border-line p-4" aria-labelledby="my-inspo-heading" data-testid="my-inspo">
-      <h2 id="my-inspo-heading" className="font-serif text-lg text-ink">
+    <section className="mx-5 mt-6 rounded-3xl bg-card p-4" aria-labelledby="my-inspo-heading" data-testid="my-inspo">
+      <h2 id="my-inspo-heading" className="font-display text-lg text-ink">
         {t('myInspo.title')}
       </h2>
       <p className="mt-1 text-xs text-muted">{t('myInspo.note')}</p>
       <form onSubmit={add} className="mt-3 space-y-3">
-        <label className="block">
-          <span className="text-sm text-ink">{t('myInspo.pick')}</span>
-          <input
-            key={inputKey}
-            type="file"
-            accept="image/*"
-            className="mt-1 block text-sm"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            data-testid="my-inspo-file"
-          />
-        </label>
+        <FilePick key={inputKey} label={t('myInspo.pick')} chosen={file?.name} accept="image/*" onPick={(f) => setFile(f ?? null)} testId="my-inspo-file" />
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('myInspo.sideLabel')}>
           {SECTIONS.map((s) => (
             <button key={s} type="button" className="chip" aria-pressed={(side ?? section) === s} onClick={() => setSide(s)}>
@@ -98,7 +89,7 @@ export function MyInspirationPanel({ style, section }: { style: InspirationStyle
             value={link}
             onChange={(e) => setLink(e.target.value)}
             placeholder="https://www.pinterest.com/pin/…"
-            className="mt-1 block min-h-11 w-full rounded-md border border-line bg-paper px-3 text-sm"
+            className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-paper px-3 text-sm"
             data-testid="my-inspo-link"
           />
         </label>

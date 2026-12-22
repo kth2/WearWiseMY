@@ -22,8 +22,8 @@ export function MeasureDiagram({ type, label }: { type: MeasurementType; label: 
   const mark = MARKS[type];
   return (
     <svg viewBox="0 0 120 240" role="img" aria-label={label} className="h-28 w-14 shrink-0">
-      <path d={FIGURE} fill="none" stroke="#5b564f" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d={mark.d} fill="none" stroke="#a8322a" strokeWidth="3" strokeLinecap="round" strokeDasharray={mark.ellipse ? '4 3' : undefined} />
+      <path d={FIGURE} fill="none" stroke="#56605b" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d={mark.d} fill="none" stroke="#1f5c46" strokeWidth="3" strokeLinecap="round" strokeDasharray={mark.ellipse ? '4 3' : undefined} />
     </svg>
   );
 }

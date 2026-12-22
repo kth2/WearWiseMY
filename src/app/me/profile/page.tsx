@@ -15,9 +15,9 @@ import type { ReactNode } from 'react';
 function Card({ id, title, children }: { id: ProfileSectionId; title: string; children: ReactNode }) {
   const { t } = useI18n();
   return (
-    <section className="rounded-xl bg-card p-4" data-testid={`profile-${id}`}>
+    <section className="rounded-2xl bg-card p-4" data-testid={`profile-${id}`}>
       <div className="flex items-center justify-between">
-        <h2 className="font-serif text-lg text-ink">{title}</h2>
+        <h2 className="font-display text-lg text-ink">{title}</h2>
         <Link href={`/me/profile/${id}/`} className="min-h-11 px-2 py-3 text-sm text-accent">
           {t('profile.edit')}
         </Link>
@@ -42,6 +42,9 @@ export default function ProfilePage() {
   const chosen = (groups: { id: string }[], values?: Record<string, string[]>) =>
     groups.reduce((n, g) => n + (values?.[g.id]?.length ? 1 : 0), 0);
 
+  const bodyHair = chosen(BODY_GROUPS, profile.body) + chosen(HAIR_GROUPS, profile.hair);
+  const fits = new Set(FIT_CATEGORIES.map((c) => data.fits[c]));
+
   return (
     <main>
       <PageHeader title={t('profile.title')} backHref="/me/" />
@@ -55,7 +58,7 @@ export default function ProfilePage() {
               {manualAgeNeedsUpdate(profile) ? <p className="mt-1 text-accent">{t('profile.ageStale')}</p> : null}
             </>
           ) : (
-            <p>{t('profile.notSet')}</p>
+            <p>{t('profile.ageNone')}</p>
           )}
         </Card>
 
@@ -75,7 +78,7 @@ export default function ProfilePage() {
         </Card>
 
         <Card id="fit" title={t('profile.section.fit')}>
-          <p>{FIT_CATEGORIES.map((c) => `${t(labelKey('fitCat', c))} ${t(labelKey('fit', data.fits[c]))}`).join(' · ')}</p>
+          <p>{fits.size === 1 ? t('profile.fitAll', { fit: t(labelKey('fit', [...fits][0]!)) }) : FIT_CATEGORIES.map((c) => `${t(labelKey('fitCat', c))} ${t(labelKey('fit', data.fits[c]))}`).join(' · ')}</p>
         </Card>
 
         <Card id="style" title={t('profile.section.style')}>
@@ -96,7 +99,7 @@ export default function ProfilePage() {
         </Card>
 
         <Card id="body" title={t('profile.section.bodyHair')}>
-          <p>{t('profile.chosenCount', { count: chosen(BODY_GROUPS, profile.body) + chosen(HAIR_GROUPS, profile.hair) })}</p>
+          <p>{bodyHair ? t('profile.chosenCount', { count: bodyHair }) : t('profile.bodyNone')}</p>
         </Card>
       </div>
     </main>

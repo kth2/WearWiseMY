@@ -36,8 +36,8 @@ export function PinterestPanel({ style, section }: { style: InspirationStyle; se
   }
 
   return (
-    <section className="mx-5 mt-6 rounded-xl border border-line p-4" aria-labelledby="pinterest-heading" data-testid="pinterest-panel">
-      <h2 id="pinterest-heading" className="font-serif text-lg text-ink">
+    <section className="mx-5 mt-6 rounded-3xl bg-card p-4" aria-labelledby="pinterest-heading" data-testid="pinterest-panel">
+      <h2 id="pinterest-heading" className="font-display text-lg text-ink">
         {t('pinterest.title')}
       </h2>
       <p className="mt-1 text-xs text-muted">{t('pinterest.note')}</p>
@@ -45,7 +45,7 @@ export function PinterestPanel({ style, section }: { style: InspirationStyle; se
         href={pinterestSearchUrl(style, SECTION_WORD[section])}
         target="_blank"
         rel="noopener noreferrer"
-        className="btn-primary mt-3 inline-block"
+        className="btn-secondary mt-3 inline-block"
         data-testid="pinterest-search"
       >
         {t('pinterest.search')} ↗
@@ -57,7 +57,7 @@ export function PinterestPanel({ style, section }: { style: InspirationStyle; se
       {links && links.length === 0 ? <p className="mt-1 text-xs text-muted">{t('pinterest.none')}</p> : null}
       <ul className="mt-2 space-y-3">
         {links?.map((l) => (
-          <li key={l.id} className="rounded-md bg-card p-3" data-testid="pinterest-link">
+          <li key={l.id} className="rounded-xl bg-paper p-3" data-testid="pinterest-link">
             <div className="flex items-center justify-between gap-2">
               <a href={l.url} target="_blank" rel="noopener noreferrer" className="min-w-0 truncate text-xs text-accent">
                 {t(KIND_LABEL[l.kind])} · {l.url.replace('https://www.pinterest.com/', '').replace('https://', '')}

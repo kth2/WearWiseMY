@@ -9,8 +9,8 @@ export default function PrivacyPage() {
   return (
     <main>
       <PageHeader title={t('me.privacy')} backHref="/me/" />
-      <article className="mx-5 rounded-xl bg-card p-5 text-sm leading-relaxed text-ink">
-        <h2 className="font-serif text-xl">{t('privacy.title')}</h2>
+      <article className="mx-5 rounded-2xl bg-card p-5 text-sm leading-relaxed text-ink">
+        <h2 className="font-display text-xl">{t('privacy.title')}</h2>
         <p className="mt-3 text-muted">{t('privacy.body')}</p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-muted">
           <li>{t('privacy.storage')}</li>

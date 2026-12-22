@@ -56,7 +56,7 @@ function Inner({ onDone, doneLabel, onSkip, latest }: FormProps & { latest: Part
         {MEASUREMENTS.map((spec) => {
           const name = t(labelKey('measure', spec.type));
           return (
-            <li key={spec.type} className="flex gap-3 rounded-xl bg-card p-3">
+            <li key={spec.type} className="flex gap-3 rounded-2xl bg-card p-3">
               <MeasureDiagram type={spec.type} label={name} />
               <div className="min-w-0 flex-1">
                 <label className="block">
@@ -72,7 +72,7 @@ function Inner({ onDone, doneLabel, onSkip, latest }: FormProps & { latest: Part
                       value={values[spec.type] ?? ''}
                       placeholder={spec.need === 'required' && !latest[spec.type] ? t('profile.notSet') : undefined}
                       onChange={(e) => setValues((v) => ({ ...v, [spec.type]: e.target.value }))}
-                      className="min-h-11 w-28 rounded-md border border-line bg-paper px-3"
+                      className="min-h-11 w-28 rounded-xl border border-line bg-paper px-3"
                       data-testid={`measure-${spec.type}`}
                     />
                     <span className="text-sm text-muted">{unitLabel(spec)}</span>

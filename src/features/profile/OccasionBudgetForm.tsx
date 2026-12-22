@@ -41,7 +41,7 @@ function Inner({ onDone, doneLabel, onSkip, initialOccasions }: FormProps & { in
   const input = (label: string, value: string, set: (v: string) => void, testId: string) => (
     <label className="block">
       <span className="text-xs text-muted">{label}</span>
-      <input type="number" inputMode="decimal" min={0} value={value} onChange={(e) => set(e.target.value)} data-testid={testId} className="mt-1 block min-h-11 w-full rounded-md border border-line bg-card px-3" />
+      <input type="number" inputMode="decimal" min={0} value={value} onChange={(e) => set(e.target.value)} data-testid={testId} className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-card px-3" />
     </label>
   );
 

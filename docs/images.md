@@ -1,12 +1,12 @@
-# 灵感图库：来源、授权与登记
+# 照片：来源、授权与登记
 
-1G 的灵感照片只用于在 App 里展示穿搭风格，不用于训练任何 AI，也不和任何训练数据放在一起。
+App 里有两组照片：86 张穿搭灵感照片，和 68 张单品示意照片（T恤、牛仔裤、鞋等）。灵感照片只用于在 App 里展示穿搭风格，不用于训练任何 AI，也不和任何训练数据放在一起。
 
 ## 来源
 
-| 来源 | 1G 使用情况 |
+| 来源 | 使用情况 |
 | --- | --- |
-| Pexels | 已使用（59 张）。Pexels License：可免费用于 App，不必署名（我们仍然署名）；不得暗示照片里的人认可本 App；不得原样转卖照片。 |
+| Pexels | 全部照片都来自这里（154 张）。Pexels License：可免费用于 App，不必署名（我们仍然署名）；不得暗示照片里的人认可本 App；不得原样转卖照片。 |
 | Unsplash、Pixabay | 未使用。以后可加，授权同样允许 App 使用，加图时照同样方法登记。 |
 | Openverse、Wikimedia Commons | 未使用：2026-12-20 两个接口都被限流。以后加图时只能用 CC0、CC BY、CC BY-SA，并照授权写署名。 |
 
@@ -25,7 +25,7 @@
 `src/data/inspirationRegistry.json`，每张照片一条：
 
 - `id`、`region`、`style`：图片编号和所属分类
-- `file`、`width`、`height`：本地文件（`public/inspiration/`，600px 宽 WebP，平均约 33KB）
+- `file`、`width`、`height`：本地文件（`public/inspiration/`，竖图 900px 宽、横图 1200px 宽的 WebP，每张小于 120KB）
 - `source`、`sourcePage`、`originalImageUrl`：来源网站、原图页面、原图网址
 - `photographer`：来源页写的摄影师名字
 - `license`、`licenseUrl`：授权名称和条款网址
@@ -35,13 +35,25 @@
 
 单元测试 `tests/unit/inspiration.test.ts` 会检查每条字段齐全、授权在允许名单里、文件存在且够小、没有多余字段。
 
+## 单品示意照片
+
+`src/data/garmentRegistry.json`，文件在 `public/items/`。字段和上面一样登记来源、摄影师、授权和下载日期，另外有：
+
+- `catalog`：是哪一种单品（和 `src/data/catalog.ts` 的编号一致）
+- `colour`：照片里那件衣服的颜色
+- `side`：women / men / any，男装页面不会出现女装款式的照片
+
+选图规则：每张都人工看过，画面以衣服为主，不以品牌标志或人脸为主体。照片只说明「这种衣服长什么样」，不是在卖的商品，页面上会写明。
+
+颜色对不上时，照片转成黑白并加一个色点，不把衣服染成别的颜色。用户自己拍的照片永远优先。单元测试 `tests/unit/garments.test.ts` 会检查登记和文件。
+
 ## 加新图片
 
 1. 在允许的来源找图，打开原图页面确认授权和摄影师名字。
-2. 下载后转成 600px 宽 WebP（质量约 68），放进 `public/inspiration/<风格>-<编号>.webp`。
+2. 下载后转成 900px 宽 WebP（横图 1200px，每张小于 120KB），放进 `public/inspiration/<风格>-<编号>.webp`。
 3. 在登记表加一条，填齐全部字段和下载日期。
 4. 跑 `npm test`。
 
 ## 离线与备用图
 
-首页的五张照片会预先缓存，离线也能看；其他照片第一次看时才缓存（不加重安装）。照片加载不了时，显示 `public/fallback/` 里该地区的本地备用图。
+首页会用到的照片会预先缓存，离线也能看；其他照片（包括单品照片）第一次看时才缓存，不加重安装。照片加载不了时，显示 `public/fallback/` 里该地区的本地备用图。

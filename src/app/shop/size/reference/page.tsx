@@ -44,11 +44,11 @@ function RefForm({ kind, initial }: { kind: ReferenceKind; initial?: Reference }
   }
 
   return (
-    <form onSubmit={(e) => void submit(e)} noValidate className="rounded-xl bg-card p-4" data-testid={`ref-${kind}`}>
-      <h2 className="font-serif text-lg text-ink">{t(kind === 'top' ? 'size.referenceTop' : 'size.referenceBottom')}</h2>
+    <form onSubmit={(e) => void submit(e)} noValidate className="rounded-2xl bg-card p-4" data-testid={`ref-${kind}`}>
+      <h2 className="font-display text-lg text-ink">{t(kind === 'top' ? 'size.referenceTop' : 'size.referenceBottom')}</h2>
       <div className="mt-2 grid grid-cols-2 gap-2">
         {(['flat', 'circumference'] as const).map((m) => (
-          <label key={m} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full border px-2 text-center text-xs ${mode === m ? 'border-ink bg-ink text-paper' : 'border-line bg-paper text-ink'}`}>
+          <label key={m} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full border px-2 text-center text-xs ${mode === m ? 'border-accent bg-accent text-white' : 'border-line bg-paper text-ink'}`}>
             <input type="radio" name={`mode-${kind}`} className="sr-only" checked={mode === m} onChange={() => setMode(m)} />
             {t(`size.mode.${m}` as MessageKey)}
           </label>
@@ -66,7 +66,7 @@ function RefForm({ kind, initial }: { kind: ReferenceKind; initial?: Reference }
               step="0.1"
               value={values[dim] ?? ''}
               onChange={(e) => setValues((v) => ({ ...v, [dim]: e.target.value }))}
-              className="mt-1 block min-h-11 w-full rounded-md border border-line bg-paper px-2"
+              className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-paper px-2"
               data-testid={`ref-${kind}-${dim}`}
             />
           </label>

@@ -85,7 +85,7 @@ export function SizeChecker({ initialKind }: { initialKind: GarmentKind }) {
         <legend className="text-sm font-semibold text-ink">{t('size.kind')}</legend>
         <div className="mt-2 grid grid-cols-3 gap-2">
           {(['top', 'bottom', 'shoes'] as const).map((k) => (
-            <label key={k} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full border text-sm ${kind === k ? 'border-ink bg-ink text-paper' : 'border-line bg-card text-ink'}`}>
+            <label key={k} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full border text-sm ${kind === k ? 'border-accent bg-accent text-white' : 'border-line bg-card text-ink'}`}>
               <input type="radio" name="kind" className="sr-only" checked={kind === k} onChange={() => changeKind(k)} />
               {t(`size.kind.${k}` as MessageKey)}
             </label>
@@ -100,7 +100,7 @@ export function SizeChecker({ initialKind }: { initialKind: GarmentKind }) {
             <p className="mt-1 text-xs text-muted">{t('size.modeHint')}</p>
             <div className="mt-2 grid grid-cols-1 gap-2">
               {(['flat', 'circumference'] as const).map((m) => (
-                <label key={m} className={`flex min-h-11 cursor-pointer items-center rounded-md border px-3 text-sm ${mode === m ? 'border-ink bg-ink text-paper' : 'border-line bg-card text-ink'}`}>
+                <label key={m} className={`flex min-h-11 cursor-pointer items-center rounded-xl border px-3 text-sm ${mode === m ? 'border-accent bg-accent text-white' : 'border-line bg-card text-ink'}`}>
                   <input type="radio" name="mode" className="sr-only" checked={mode === m} onChange={() => setMode(m)} />
                   {t(`size.mode.${m}` as MessageKey)}
                 </label>
@@ -109,7 +109,7 @@ export function SizeChecker({ initialKind }: { initialKind: GarmentKind }) {
           </fieldset>
           <label className="mt-5 flex items-center justify-between gap-3">
             <span className="text-sm font-semibold text-ink">{t('size.fit')}</span>
-            <select value={fit} onChange={(e) => setFitChoice(e.target.value as Fit)} className="min-h-11 rounded-md border border-line bg-card px-3 text-sm" data-testid="fit">
+            <select value={fit} onChange={(e) => setFitChoice(e.target.value as Fit)} className="min-h-11 rounded-xl border border-line bg-card px-3 text-sm" data-testid="fit">
               {FITS.map((f) => (
                 <option key={f} value={f}>
                   {t(labelKey('fit', f))}
@@ -119,20 +119,20 @@ export function SizeChecker({ initialKind }: { initialKind: GarmentKind }) {
           </label>
         </>
       ) : (
-        <p className="mt-4 rounded-md bg-card p-3 text-xs text-muted">{t('size.shoesNote')}</p>
+        <p className="mt-4 rounded-xl bg-card p-3 text-xs text-muted">{t('size.shoesNote')}</p>
       )}
 
-      <h2 className="mt-6 font-serif text-lg text-ink">{t('size.rows')}</h2>
+      <h2 className="mt-6 font-display text-lg text-ink">{t('size.rows')}</h2>
       <ul className="mt-2 space-y-3">
         {rows.map((r, i) => (
-          <li key={r.key} className="rounded-xl bg-card p-3" data-testid="chart-row">
+          <li key={r.key} className="rounded-2xl bg-card p-3" data-testid="chart-row">
             <div className="flex items-center justify-between gap-2">
               <label className="flex items-center gap-2 text-sm">
                 <span className="text-muted">{t('size.label')}</span>
                 <input
                   value={r.label}
                   onChange={(e) => setRows((rs) => rs.map((x) => (x.key === r.key ? { ...x, label: e.target.value } : x)))}
-                  className="min-h-11 w-20 rounded-md border border-line bg-paper px-2"
+                  className="min-h-11 w-20 rounded-xl border border-line bg-paper px-2"
                   data-testid={`label-${i}`}
                 />
               </label>
@@ -154,7 +154,7 @@ export function SizeChecker({ initialKind }: { initialKind: GarmentKind }) {
                     step="0.1"
                     value={r.values[dim] ?? ''}
                     onChange={(e) => setRows((rs) => rs.map((x) => (x.key === r.key ? { ...x, values: { ...x.values, [dim]: e.target.value } } : x)))}
-                    className="mt-1 block min-h-11 w-full rounded-md border border-line bg-paper px-2"
+                    className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-paper px-2"
                     data-testid={`v-${i}-${dim}`}
                   />
                 </label>
@@ -174,18 +174,18 @@ export function SizeChecker({ initialKind }: { initialKind: GarmentKind }) {
       <button type="button" className="btn-primary mt-4 w-full" onClick={runCheck}>
         {t('size.check')}
       </button>
-      {needMode ? <p role="alert" className="mt-2 text-sm text-accent">{t('size.modeRequired')}</p> : null}
+      {needMode ? <p role="alert" className="mt-2 text-sm text-like">{t('size.modeRequired')}</p> : null}
 
       {result ? (
         <section className="mt-6" data-testid="size-results">
-          <h2 className="font-serif text-lg text-ink">{t('size.results')}</h2>
+          <h2 className="font-display text-lg text-ink">{t('size.results')}</h2>
           <p className="mt-1 text-sm font-semibold text-ink" data-testid="best">
             {result.best ? t('size.best', { label: result.best }) : t('size.noBest')}
           </p>
           {reference ? <p className="text-xs text-muted">{t('size.referenceUsed')}</p> : null}
           <ul className="mt-3 space-y-3">
             {result.results.map((r) => (
-              <li key={r.label} className="rounded-xl bg-card p-3" data-testid="size-result">
+              <li key={r.label} className="rounded-2xl bg-card p-3" data-testid="size-result">
                 <p className="flex items-center gap-2">
                   <span className="font-semibold text-ink">{r.label}</span>
                   <span className={`badge ${r.verdict === 'fit' ? 'border-ink text-ink' : ''}`} data-testid="verdict">
@@ -213,7 +213,7 @@ export function SizeChecker({ initialKind }: { initialKind: GarmentKind }) {
       ) : null}
 
       <section className="mt-8 mb-8 rounded-xl border border-line p-4">
-        <h2 className="font-serif text-lg text-ink">{t('size.reference')}</h2>
+        <h2 className="font-display text-lg text-ink">{t('size.reference')}</h2>
         <p className="mt-1 text-xs text-muted">{t('size.referenceIntro')}</p>
         <ul className="mt-2 text-sm text-ink">
           {(['top', 'bottom'] as const).map((k) => {

@@ -128,23 +128,60 @@ export interface HomeSlot {
   image: InspirationImage;
 }
 
-/** One cover per region for the home screen; these five photos are kept for offline use. */
-export const HOME_COVERS: { styleId: string; imageId: string }[] = [
-  { styleId: 'jp-minimal', imageId: 'pexels-15353293' },
-  { styleId: 'kr-office', imageId: 'pexels-8460428' },
-  { styleId: 'cn-heritage', imageId: 'pexels-33049852' },
-  { styleId: 'my-everyday', imageId: 'pexels-38698481' },
-  { styleId: 'minimalist', imageId: 'pexels-30005113' },
-];
+type Cover = { styleId: string; imageId: string };
 
-export function homeSlots(): HomeSlot[] {
-  return HOME_COVERS.map(({ styleId, imageId }) => ({
-    style: styleById(styleId)!,
-    image: IMAGES.find((i) => i.id === imageId)!,
-  }));
+/**
+ * One cover per region for the home screen, for each choice of clothes; these photos are kept for offline use
+ * (scripts/build-sw.mjs reads the imageId values). The men's list has men only, the women's list women only.
+ */
+export const HOME_COVERS: Record<Section, Cover[]> = {
+  all: [
+    { styleId: 'jp-minimal', imageId: 'pexels-15353293' },
+    { styleId: 'kr-office', imageId: 'pexels-8460428' },
+    { styleId: 'cn-heritage', imageId: 'pexels-34003062' },
+    { styleId: 'my-everyday', imageId: 'pexels-3015690' },
+    { styleId: 'minimalist', imageId: 'pexels-4434394' },
+  ],
+  women: [
+    { styleId: 'kr-casual', imageId: 'pexels-34586553' },
+    { styleId: 'jp-minimal', imageId: 'pexels-15353293' },
+    { styleId: 'cn-heritage', imageId: 'pexels-34003062' },
+    { styleId: 'my-everyday', imageId: 'pexels-16791973' },
+    { styleId: 'minimalist', imageId: 'pexels-4434394' },
+  ],
+  men: [
+    { styleId: 'kr-casual', imageId: 'pexels-31188620' },
+    { styleId: 'tokyo-street', imageId: 'pexels-5905734' },
+    { styleId: 'cn-heritage', imageId: 'pexels-35933141' },
+    { styleId: 'my-everyday', imageId: 'pexels-3015690' },
+    { styleId: 'minimalist', imageId: 'pexels-30005113' },
+  ],
+};
+
+export const imageById = (id: string): InspirationImage => IMAGES.find((i) => i.id === id)!;
+
+export function homeSlots(section: Section = 'all'): HomeSlot[] {
+  return HOME_COVERS[section].map(({ styleId, imageId }) => ({ style: styleById(styleId)!, image: imageById(imageId) }));
 }
 
-/** Cover photo for a style card: the first photo in the registry for that style. */
-export function coverFor(styleId: string): InspirationImage | undefined {
-  return IMAGES.find((i) => i.style === styleId);
+/** Large photo at the top of the inspiration page. */
+export const HERO: Record<Section, string> = { all: 'pexels-34586553', women: 'pexels-34586553', men: 'pexels-5905734' };
+
+/** Photos for the first-run questions: which clothes, and which looks (by profile style). */
+export const SECTION_PHOTOS = { women: 'pexels-34586553', men: 'pexels-31188620' } as const;
+export const STYLE_PHOTOS: Record<string, { women: string; men: string }> = {
+  casual: { women: 'pexels-18904213', men: 'pexels-27258017' },
+  smartCasual: { women: 'pexels-37830403', men: 'pexels-8052285' },
+  minimal: { women: 'pexels-17542830', men: 'pexels-30005113' },
+  japanese: { women: 'pexels-2605991', men: 'pexels-5905734' },
+  korean: { women: 'pexels-10361742', men: 'pexels-20567766' },
+  office: { women: 'pexels-7578695', men: 'pexels-8460428' },
+  formal: { women: 'pexels-15255699', men: 'pexels-26820703' },
+  traditional: { women: 'pexels-39771682', men: 'pexels-35933141' },
+};
+
+/** The photo that stands for a style on a large card: an upright one if there is one, always from the chosen side. */
+export function coverFor(styleId: string, section: Section = 'all'): InspirationImage | undefined {
+  const imgs = imagesFor(styleId, section);
+  return imgs.find((i) => i.height > i.width * 1.2) ?? imgs[0];
 }

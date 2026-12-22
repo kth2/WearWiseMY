@@ -218,8 +218,10 @@ export const setBodyChoice = (groupId: string, values: string[]) => setGroup('bo
 export const setHairChoice = (groupId: string, values: string[]) => setGroup('hair', HAIR_GROUPS, groupId, values);
 
 // ---- Onboarding progress (resumable) ----
+// Three taps; age, sizes, fit, colours and body/hair live in the profile. A step saved by an older
+// version can be higher than the last one here, so readers clamp it.
 
-export const ONBOARDING_STEPS = ['age', 'measurements', 'fit', 'style', 'occasions'] as const;
+export const ONBOARDING_STEPS = ['section', 'looks', 'occasions'] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
 export async function setOnboardingStep(step: number): Promise<void> {

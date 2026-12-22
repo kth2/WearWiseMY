@@ -1,41 +1,26 @@
 'use client';
 
-/* eslint-disable @next/next/no-img-element -- local photo blob */
 import Link from 'next/link';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PageHeader } from '@/components/PageHeader';
 import { useI18n } from '@/i18n/I18nProvider';
 import { translate, type MessageKey } from '@/i18n';
 import { getDb } from '@/db/schema';
-import { COLOUR_HEX, type ColourId } from '@/data/profileOptions';
 import { itemStats } from '@/engine/wardrobeStats';
 import { formalityOf } from '@/engine/outfits';
 import { fromCm } from '@/engine/units';
 import { deleteItem, deleteWear, logWear } from '@/features/wardrobe/repo';
+import { ItemPhoto } from '@/features/wardrobe/ItemPhoto';
 import { itemName } from '@/features/wardrobe/names';
 import type { WardrobeItem } from '@/db/types';
-
-function usePhotoUrl(photoId?: number): string | undefined {
-  const photo = useLiveQuery(async () => (photoId !== undefined ? getDb().photos.get(photoId) : undefined), [photoId]);
-  const [url, setUrl] = useState<string>();
-  useEffect(() => {
-    if (!photo) return;
-    const u = URL.createObjectURL(photo.blob);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- object URL must be made and revoked in an effect
-    setUrl(u);
-    return () => URL.revokeObjectURL(u);
-  }, [photo]);
-  return photo ? url : undefined;
-}
 
 function Detail({ item }: { item: WardrobeItem }) {
   const { t, lang, units } = useI18n();
   const tt = (k: string, v?: Record<string, string | number>) => translate(lang, k as MessageKey, v);
   const router = useRouter();
   const log = useLiveQuery(() => getDb().wearLog.where('itemId').equals(item.id!).reverse().sortBy('wornAt'), [item.id]);
-  const photoUrl = usePhotoUrl(item.photoId);
   const [confirm, setConfirm] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   if (!log) return null;
@@ -60,25 +45,21 @@ function Detail({ item }: { item: WardrobeItem }) {
 
   return (
     <div className="px-5 pb-10">
-      <div className="flex items-center gap-2">
-        {item.colours.map((c) => (
-          <span key={c} aria-hidden="true" className="h-6 w-6 rounded-full border border-line" style={{ background: COLOUR_HEX[c as ColourId] }} />
-        ))}
+      <div data-testid={item.photoId !== undefined ? 'item-photo' : undefined}>
+        <ItemPhoto item={item} className="aspect-square w-full rounded-3xl" />
       </div>
-      {photoUrl ? <img src={photoUrl} alt="" className="mt-3 aspect-square w-full rounded-xl object-cover" data-testid="item-photo" /> : null}
-      <dl className="mt-4 divide-y divide-line rounded-xl bg-card px-4" data-testid="item-details">
-        {rows.map(([k, v]) => (
-          <div key={k} className="flex justify-between gap-3 py-2 text-sm">
-            <dt className="text-muted">{k}</dt>
-            <dd className="text-right text-ink">{v}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <section className="mt-6">
-        <h2 className="font-serif text-lg text-ink">{t('wardrobe.wearTitle')}</h2>
+      {item.photoId === undefined ? (
+        <p className="mt-2 text-xs text-muted">
+          {t('wardrobe.examplePhoto')}{' '}
+          <Link href={`/wardrobe/add/?id=${item.id}`} className="inline-block py-2 font-semibold text-accent">
+            {t('wardrobe.addOwnPhoto')}
+          </Link>
+        </p>
+      ) : null}
+      <section className="mt-4">
+        <h2 className="font-display text-lg text-ink">{t('wardrobe.wearTitle')}</h2>
         <p className="mt-1 text-sm text-ink" data-testid="wear-summary">
-          {t('wardrobe.wearCount', { n: stats.wears })}
+          {t(stats.wears ? 'wardrobe.wearCount' : 'wardrobe.notWorn', { n: stats.wears })}
           {stats.lastWornAt ? t('wardrobe.lastWorn', { date: date(stats.lastWornAt) }) : ''}
           {stats.costPerWearRm !== undefined ? t('wardrobe.costPerWear', { rm: stats.costPerWearRm }) : ''}
         </p>
@@ -105,6 +86,14 @@ function Detail({ item }: { item: WardrobeItem }) {
           </ul>
         ) : null}
       </section>
+      <dl className="mt-4 divide-y divide-line rounded-2xl bg-card px-4" data-testid="item-details">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex justify-between gap-3 py-2 text-sm">
+            <dt className="text-muted">{k}</dt>
+            <dd className="text-right text-ink">{v}</dd>
+          </div>
+        ))}
+      </dl>
 
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <Link href={`/wardrobe/add/?id=${item.id}`} className="min-h-11 py-3 text-sm text-accent underline">

@@ -6,16 +6,18 @@ import { PageHeader } from '@/components/PageHeader';
 import { useI18n } from '@/i18n/I18nProvider';
 import { translate, type MessageKey } from '@/i18n';
 import { getDb } from '@/db/schema';
-import { COLOUR_HEX, type ColourId } from '@/data/profileOptions';
+import { GarmentPhoto } from '@/components/GarmentPhoto';
+import { sideFromSection } from '@/data/garments';
 import { ITEM_META, SLOTS } from '@/data/wardrobe';
 import type { CatalogId } from '@/data/catalog';
 import { wardrobeStats } from '@/engine/wardrobeStats';
 import { useChecklist } from '@/features/shop/useChecklist';
+import { ItemPhoto } from '@/features/wardrobe/ItemPhoto';
 import { itemName } from '@/features/wardrobe/names';
 import type { WardrobeItem } from '@/db/types';
 
 export default function WardrobePage() {
-  const { t, lang, ready } = useI18n();
+  const { t, lang, ready, profile } = useI18n();
   const tt = (k: string, v?: Record<string, string | number>) => translate(lang, k as MessageKey, v);
   const data = useLiveQuery(async () => {
     const db = getDb();
@@ -28,68 +30,73 @@ export default function WardrobePage() {
   const name = (i: WardrobeItem) => itemName(tt, i);
   const missing = checklist ? checklist.rows.filter((r) => !r.owned) : [];
 
+  const side = sideFromSection(profile?.section);
+
+  if (data.items.length === 0) {
+    return (
+      <main className="pb-10">
+        <PageHeader title={t('wardrobe.title')} />
+        <section className="mx-5 rounded-3xl bg-card p-5">
+          <div className="grid grid-cols-3 gap-2" aria-hidden="true">
+            {[['tshirt', 'white'], ['oxfordShirt', 'lightBlue'], ['jeans', 'blue'], ['trousers', 'black'], ['whiteSneakers', 'white'], ['watch', 'brown']].map(([c, colour]) => (
+              <GarmentPhoto key={c} catalog={c!} colour={colour} side={side} swatch={false} className="aspect-square w-full" />
+            ))}
+          </div>
+          <h2 className="mt-5 font-display text-xl text-ink">{t('wardrobe.emptyTitle')}</h2>
+          <p className="mt-2 leading-relaxed text-muted">{t('wardrobe.empty')}</p>
+          <Link href="/wardrobe/add/" className="btn-primary mt-5 block" data-testid="add-item">
+            {t('wardrobe.addFirst')}
+          </Link>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="pb-10">
       <PageHeader title={t('wardrobe.title')} />
       <div className="px-5">
-        <Link href="/wardrobe/add/" className="btn-primary inline-block" data-testid="add-item">
-          {t('wardrobe.add')}
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-muted">{t('wardrobe.total', { n: stats.total })}</p>
+          <Link href="/wardrobe/add/" className="btn-primary" data-testid="add-item">
+            {t('wardrobe.add')}
+          </Link>
+        </div>
 
-        {data.items.length === 0 ? (
-          <p className="mt-6 rounded-xl bg-card p-5 text-sm text-muted">{t('wardrobe.empty')}</p>
-        ) : (
-          <>
-            <section className="mt-6 rounded-xl border border-line p-4" data-testid="stats">
-              <h2 className="font-serif text-lg text-ink">{t('wardrobe.stats')}</h2>
-              <p className="mt-1 text-sm text-ink">
-                {t('wardrobe.total', { n: stats.total })}
-                {' · '}
-                {Object.entries(stats.bySlot)
-                  .map(([s, n]) => t('wardrobe.slotCount', { slot: tt(`slot.${s}`), n: n! }))
-                  .join(t('common.listSep'))}
-              </p>
-              <StatList title={t('wardrobe.often')} ids={stats.often} empty={t('wardrobe.oftenNone')} render={(id) => `${name(byId.get(id)!)} · ${t('wardrobe.wearCount', { n: stats.items[id]!.wearsLast30 })}`} testId="often" />
-              <StatList title={t('wardrobe.longUnworn')} ids={stats.longUnworn} empty={t('wardrobe.longUnwornNone')} render={(id) => name(byId.get(id)!)} testId="long-unworn" />
-              {checklist ? (
-                <p className="mt-3 text-sm text-ink" data-testid="missing-basics">
-                  {missing.length ? t('wardrobe.missingBasics', { n: missing.length }) : t('wardrobe.noMissingBasics')}{' '}
-                  {missing.length ? (
-                    <Link href="/shop/" className="text-accent underline">
-                      {t('wardrobe.goShop')}
+        {SLOTS.filter((s) => stats.bySlot[s]).map((slot) => (
+          <section key={slot} className="mt-7" data-testid={`slot-${slot}`}>
+            <h2 className="font-display text-ink">{t('wardrobe.slotCount', { slot: tt(`slot.${slot}`), n: stats.bySlot[slot]! })}</h2>
+            <ul className="mt-2 grid grid-cols-3 gap-x-2 gap-y-4">
+              {data.items
+                .filter((i) => ITEM_META[i.category as CatalogId]?.slot === slot)
+                .map((i) => (
+                  <li key={i.id}>
+                    <Link href={`/wardrobe/item/?id=${i.id}`} className="block" data-testid="wardrobe-item">
+                      <ItemPhoto item={i} className="aspect-square w-full" />
+                      <span className="mt-1.5 block text-sm leading-snug text-ink">{name(i)}</span>
+                      <span className="block text-xs text-muted">{t(stats.items[i.id!]!.wears ? 'wardrobe.wearCount' : 'wardrobe.notWorn', { n: stats.items[i.id!]!.wears })}</span>
                     </Link>
-                  ) : null}
-                </p>
-              ) : null}
-            </section>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))}
 
-            {SLOTS.filter((s) => stats.bySlot[s]).map((slot) => (
-              <section key={slot} className="mt-6">
-                <h2 className="eyebrow">{tt(`slot.${slot}`)}</h2>
-                <ul className="mt-2 divide-y divide-line rounded-xl bg-card" data-testid={`slot-${slot}`}>
-                  {data.items
-                    .filter((i) => ITEM_META[i.category as CatalogId]?.slot === slot)
-                    .map((i) => {
-                      const s = stats.items[i.id!]!;
-                      return (
-                        <li key={i.id}>
-                          <Link href={`/wardrobe/item/?id=${i.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2" data-testid="wardrobe-item">
-                            <span className="flex gap-1">
-                              {i.colours.map((c) => (
-                                <span key={c} aria-hidden="true" className="h-5 w-5 rounded-full border border-line" style={{ background: COLOUR_HEX[c as ColourId] }} />
-                              ))}
-                            </span>
-                            <span className="flex-1 text-sm text-ink">{name(i)}</span>
-                            <span className="text-xs text-muted">{t('wardrobe.wearCount', { n: s.wears })}</span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                </ul>
-              </section>
-            ))}
-          </>
-        )}
+        <section className="mt-9 rounded-2xl bg-card p-4" data-testid="stats">
+          <h2 className="font-display text-ink">{t('wardrobe.stats')}</h2>
+          <StatList title={t('wardrobe.often')} ids={stats.often} empty={t('wardrobe.oftenNone')} render={(id) => `${name(byId.get(id)!)} · ${t('wardrobe.wearCount', { n: stats.items[id]!.wearsLast30 })}`} testId="often" />
+          <StatList title={t('wardrobe.longUnworn')} ids={stats.longUnworn} empty={t('wardrobe.longUnwornNone')} render={(id) => name(byId.get(id)!)} testId="long-unworn" />
+          {checklist ? (
+            <p className="mt-4 text-sm leading-relaxed text-ink" data-testid="missing-basics">
+              {missing.length ? t('wardrobe.missingBasics', { n: missing.length }) : t('wardrobe.noMissingBasics')}{' '}
+              {missing.length ? (
+                <Link href="/shop/" className="font-semibold text-accent underline">
+                  {t('wardrobe.goShop')}
+                </Link>
+              ) : null}
+            </p>
+          ) : null}
+        </section>
       </div>
     </main>
   );

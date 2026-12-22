@@ -12,8 +12,8 @@ async function start(page: Page, section?: '男装' | '女装') {
   if (section) {
     await page.getByRole('button', { name: section, exact: true }).first().click();
   }
-  await page.getByRole('link', { name: '稍后再填' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今日穿搭');
+  await page.getByRole('link', { name: '先逛逛' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天要去哪？');
 }
 
 test('men filter never shows women photos; styles without one show the fallback', async ({ page }) => {

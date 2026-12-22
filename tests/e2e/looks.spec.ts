@@ -6,8 +6,8 @@ async function start(page: Page) {
   await page.goto('/');
   await page.getByRole('dialog').getByRole('button').click();
   await expect(page).toHaveURL(/\/onboarding\/$/);
-  await page.getByRole('link', { name: '稍后再填' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今日穿搭');
+  await page.getByRole('link', { name: '先逛逛' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天要去哪？');
 }
 
 test("today's look links straight to the shops", async ({ page }) => {
@@ -30,7 +30,7 @@ test('shop the Japanese look at UNIQLO and add a piece to the list', async ({ pa
   const shop = page.getByTestId('shop-the-look');
   await expect(shop.getByRole('button', { name: '男装', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const piece = shop.getByTestId('look-piece').first();
-  await expect(piece).toContainText('纯色T恤');
+  await expect(piece).toContainText('T恤');
   const uniqlo = piece.getByTestId('look-link-uniqlo');
   await expect(uniqlo).toHaveAttribute('href', 'https://www.uniqlo.com/my/en/search?q=men%20relaxed%20fit%20plain%20crew%20neck%20t-shirt%20black');
   await expect(uniqlo).toHaveAttribute('target', '_blank');
@@ -39,10 +39,10 @@ test('shop the Japanese look at UNIQLO and add a piece to the list', async ({ pa
   await expect(piece.getByTestId('in-list')).toBeVisible();
   await shop.getByRole('link', { name: '打开购物清单' }).click();
   await expect(page).toHaveURL(/\/shop\/list\/$/);
-  await expect(page.getByText('纯色T恤').first()).toBeVisible();
+  await expect(page.getByText('T恤').first()).toBeVisible();
 
   await page.goto('/inspiration/style/?id=jp-minimal');
   await page.getByTestId('shop-the-look').getByRole('button', { name: '女装', exact: true }).click();
-  await expect(page.getByTestId('shop-the-look').getByTestId('look-piece').first()).toContainText('纯色T恤');
+  await expect(page.getByTestId('shop-the-look').getByTestId('look-piece').first()).toContainText('T恤');
   await expect(page.getByTestId('shop-the-look').getByTestId('look-piece').first().getByTestId('look-link-uniqlo')).toHaveAttribute('href', /q=women/);
 });

@@ -3,7 +3,8 @@ import Dexie from 'dexie';
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { WearWiseDB, setDbForTests } from '@/db/schema';
-import { HOME_COVERS, IMAGES, REGIONS, STYLES, homeSlots, imagesFor, pinterestSearchUrl, styleById } from '@/data/inspiration';
+import { STYLES as PROFILE_STYLES } from '@/data/profileOptions';
+import { HERO, HOME_COVERS, IMAGES, REGIONS, SECTION_PHOTOS, STYLES, STYLE_PHOTOS, homeSlots, imageById, imagesFor, pinterestSearchUrl, styleById } from '@/data/inspiration';
 import { addPinterestLink, linksForStyle, parsePinterestUrl, removePinterestLink } from '@/features/inspiration/pinterest';
 import { EXPORT_TABLES } from '@/features/data/backup';
 import zh from '@/i18n/zh.json';
@@ -88,11 +89,24 @@ describe('styles', () => {
   });
 
   it('home shows one cover per group, mixing women and men', () => {
-    const slots = homeSlots();
-    expect(slots).toHaveLength(HOME_COVERS.length);
-    expect(new Set(slots.map((s) => s.style.region)).size).toBe(5);
-    for (const s of slots) expect(s.image.style).toBe(s.style.id);
-    expect(slots.some((s) => s.image.shownAs === 'men')).toBe(true);
+    for (const section of ['all', 'women', 'men'] as const) {
+      const slots = homeSlots(section);
+      expect(slots).toHaveLength(HOME_COVERS[section].length);
+      expect(new Set(slots.map((s) => s.style.region)).size).toBe(5);
+      for (const s of slots) expect(s.image.style).toBe(s.style.id);
+    }
+    expect(homeSlots('all').some((s) => s.image.shownAs === 'men')).toBe(true);
+  });
+
+  it("shows only the chosen side's photos on the home, first-run and inspiration screens", () => {
+    for (const side of ['women', 'men'] as const) {
+      const shown = [...homeSlots(side).map((s) => s.image), imageById(HERO[side]), imageById(SECTION_PHOTOS[side]), ...Object.values(STYLE_PHOTOS).map((p) => imageById(p[side]))];
+      for (const img of shown) expect([side, 'mixed'], img.id).toContain(img.shownAs);
+    }
+  });
+
+  it('has a photo for every style the first-run screen asks about', () => {
+    expect(Object.keys(STYLE_PHOTOS).sort()).toEqual([...PROFILE_STYLES].sort());
   });
 
   it('builds a Pinterest search link without an API', () => {

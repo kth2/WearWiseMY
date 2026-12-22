@@ -7,8 +7,8 @@ async function start(page: Page) {
   await page.goto('/');
   await page.getByRole('dialog').getByRole('button').click();
   await expect(page).toHaveURL(/\/onboarding\/$/);
-  await page.getByRole('link', { name: '稍后再填' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今日穿搭');
+  await page.getByRole('link', { name: '先逛逛' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天要去哪？');
 }
 
 async function addItem(page: Page, item: string, colour: string) {
@@ -23,7 +23,7 @@ const gemini = (text: string) => ({ candidates: [{ content: { parts: [{ text }] 
 
 test('export, delete everything, import back; the key is never exported', async ({ page }) => {
   await start(page);
-  await addItem(page, '纯色T恤', '白');
+  await addItem(page, 'T恤', '白');
   await page.goto('/me/ai/');
   await page.getByTestId('ai-key').fill('MY-SECRET-KEY');
   await page.getByRole('button', { name: '保存' }).click();
@@ -48,7 +48,7 @@ test('export, delete everything, import back; the key is never exported', async 
   await page.getByRole('dialog').getByRole('button').click();
   await expect(page).toHaveURL(/\/onboarding\/$/);
   await page.goto('/wardrobe/');
-  await expect(page.getByText('衣橱还是空的')).toBeVisible();
+  await expect(page.getByText(/衣橱还是空的/)).toBeVisible();
 
   // Import the file back.
   await page.goto('/me/privacy/');
@@ -57,7 +57,7 @@ test('export, delete everything, import back; the key is never exported', async 
   await page.getByRole('button', { name: '导入', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('已导入。');
   await page.goto('/wardrobe/');
-  await expect(page.getByTestId('wardrobe-item')).toHaveText(/白纯色T恤/);
+  await expect(page.getByTestId('wardrobe-item')).toHaveText(/白色T恤/);
 });
 
 test('import refuses a file that is not ours', async ({ page }) => {
@@ -70,7 +70,7 @@ test('import refuses a file that is not ours', async ({ page }) => {
 
 test('without AI, Ask uses keyword rules and the rule engine', async ({ page }) => {
   await start(page);
-  await addItem(page, '纯色T恤', '白');
+  await addItem(page, 'T恤', '白');
   await page.goto('/');
   await page.getByTestId('ask-link').click();
   await expect(page.getByTestId('ask-no-ai')).toBeVisible();
@@ -78,7 +78,7 @@ test('without AI, Ask uses keyword rules and the rule engine', async ({ page }) 
   await page.getByRole('button', { name: '问', exact: true }).click();
   const a = page.getByTestId('answer');
   await expect(a.getByTestId('answer-intent')).toHaveText('按关键词判断场合：婚宴');
-  await expect(a.getByTestId('answer-rules')).toContainText('只缺');
+  await expect(a.getByTestId('answer-rules')).toContainText('衣橱里还差');
   await expect(a.getByTestId('answer-reply')).toHaveCount(0);
 });
 
@@ -94,9 +94,9 @@ test('with Gemini (mocked): test connection, AI intent and explanation; bad answ
     await route.fulfill({ json: gemini(text) });
   });
   await start(page);
-  await addItem(page, '纯色T恤', '白');
+  await addItem(page, 'T恤', '白');
   await addItem(page, '直筒牛仔裤', '蓝');
-  await addItem(page, '白色休闲鞋', '白');
+  await addItem(page, '休闲鞋', '白');
 
   await page.goto('/me/ai/');
   await page.getByTestId('ai-key').fill('TEST-KEY');
@@ -120,12 +120,12 @@ test('with Gemini (mocked): test connection, AI intent and explanation; bad answ
   const second = page.getByTestId('answer').first();
   await expect(second.getByTestId('answer-error')).toContainText('AI 的回复格式不对');
   await expect(second.getByTestId('answer-reply')).toHaveCount(0);
-  await expect(second.getByTestId('answer-rules')).toContainText('白纯色T恤');
+  await expect(second.getByTestId('answer-rules')).toContainText('白色T恤');
 });
 
 test('wardrobe and profile open offline after the first visit', async ({ page, context }) => {
   await start(page);
-  await addItem(page, '纯色T恤', '白');
+  await addItem(page, 'T恤', '白');
   await page.goto('/');
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -134,9 +134,9 @@ test('wardrobe and profile open offline after the first visit', async ({ page, c
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
   await page.goto('/wardrobe/');
-  await expect(page.getByTestId('wardrobe-item')).toHaveText(/白纯色T恤/);
+  await expect(page.getByTestId('wardrobe-item')).toHaveText(/白色T恤/);
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: '今天穿什么' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '用你自己的衣服搭' })).toBeVisible();
   await page.goto('/me/privacy/');
   await expect(page.getByTestId('data-controls')).toBeVisible();
   await context.setOffline(false);

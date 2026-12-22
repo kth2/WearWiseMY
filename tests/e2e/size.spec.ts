@@ -7,18 +7,16 @@ async function setup(page: Page) {
   await page.getByRole('dialog').getByRole('button').click();
   await expect(page).toHaveURL(/\/onboarding\/$/);
   await page.getByTestId('section-choice').getByRole('button', { name: '男装' }).click();
-  await page.getByText('直接填年龄').click();
-  await page.getByRole('spinbutton').fill('40');
-  await page.getByRole('button', { name: '保存并继续' }).click();
+  await expect(page.getByTestId('look-choice')).toBeVisible();
+  await page.getByRole('link', { name: '先逛逛' }).click();
+  await page.goto('/me/profile/measurements/');
   await page.getByTestId('measure-chest').fill('96');
   await page.getByTestId('measure-waist').fill('82');
   await page.getByTestId('measure-footLength').fill('26');
-  await page.getByRole('button', { name: '保存并继续' }).click();
-  // Steps 3-5 skipped.
-  for (let i = 0; i < 3; i++) {
-    await page.getByRole('button', { name: '跳过，以后再填' }).click();
-  }
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今日穿搭');
+  await page.getByRole('button', { name: '保存' }).click();
+  await expect(page.getByTestId('latest-chest')).toContainText('96 cm');
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天要去哪？');
 }
 
 async function fillRow(page: Page, i: number, label: string, values: Record<string, string>) {
@@ -85,7 +83,7 @@ test('shoes use foot length; item card links to size check', async ({ page }) =>
 
   await page.goto('/shop/');
   const chino = page.getByTestId('item-chino');
-  await chino.getByRole('button', { name: '展开' }).click();
+  await chino.getByRole('button', { name: /找店买/ }).click();
   await chino.getByTestId('check-size').click();
   await expect(page).toHaveURL(/\/shop\/size\/\?kind=bottom$/);
   await expect(page.getByTestId('v-0-waist')).toBeVisible();
