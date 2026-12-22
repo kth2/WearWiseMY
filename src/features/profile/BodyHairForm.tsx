@@ -52,7 +52,7 @@ export function BodyHairForm({ onDone, doneLabel }: FormProps) {
 
   return (
     <form onSubmit={(e) => void submit(e)}>
-      <p className="rounded-md bg-card p-3 text-sm text-muted">{t('bodyHair.intro')}</p>
+      <p className="rounded-xl bg-card p-3 text-sm text-muted">{t('bodyHair.intro')}</p>
       <Section title={t('bodyHair.body')}>
         <Groups prefix="body" groups={BODY_GROUPS} choices={body} onChange={setBody} />
       </Section>

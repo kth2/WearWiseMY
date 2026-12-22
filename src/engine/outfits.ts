@@ -13,6 +13,7 @@ import { RULES, rule, similarColour, DIMENSIONS_ORDER, type Dimension, type Occa
 export interface OwnedItem {
   id: number;
   category: string;
+  photoId?: number;
   colours: string[];
   pattern?: string;
   fabric?: string;

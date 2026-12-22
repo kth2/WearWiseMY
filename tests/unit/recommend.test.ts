@@ -64,6 +64,13 @@ describe('checking AI looks', () => {
     }
   });
 
+  it('no preference: women and men take turns, and a look with no photo for the side is not chosen first', () => {
+    const any = ruleRecommendations({ ...base, section: 'any' });
+    expect(any.map((l) => l.section)).toEqual(['women', 'men', 'women']);
+    const wedding = ruleRecommendations({ ...base, occasion: 'wedding', styles: ['traditional'] });
+    expect(wedding[0]!.styleId).toBe('elegant');
+  });
+
   it('uses rules without AI or when the answer fails the check', async () => {
     expect((await recommend(null, base, 'zh')).source).toBe('rules');
     const bad = await recommend(agnes, base, 'zh', reply('{"looks": []}'));

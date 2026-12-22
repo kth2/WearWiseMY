@@ -1,6 +1,9 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { FilePick } from '@/components/FilePick';
+import { GarmentPhoto } from '@/components/GarmentPhoto';
+import { sideFromSection, type GarmentSide } from '@/data/garments';
 import { useI18n } from '@/i18n/I18nProvider';
 import { translate, type MessageKey } from '@/i18n';
 import { CATALOG_IDS, FABRICS, type CatalogId } from '@/data/catalog';
@@ -11,7 +14,7 @@ import { fromCm, toCm } from '@/engine/units';
 import { Chip, ErrorText, parseNumber } from '@/features/profile/ui';
 import type { WardrobeItem } from '@/db/types';
 import { addItem, updateItem, type ItemInput } from './repo';
-import { itemName } from './names';
+import { itemName, kindName } from './names';
 
 /** Common basics for one-tap adding: pick the item, then only a colour (spec §8.1). */
 const BASICS: CatalogId[] = ['tshirt', 'jeans', 'chino', 'oxfordShirt', 'polo', 'whiteSneakers', 'loafers', 'belt', 'watch'];
@@ -24,7 +27,8 @@ interface Props {
 const opt = (s: string) => (s.trim() === '' ? undefined : s.trim());
 
 export function ItemForm({ initial, onSaved }: Props) {
-  const { t, lang, units } = useI18n();
+  const { t, lang, units, profile } = useI18n();
+  const side = sideFromSection(profile?.section);
   const tt = (k: string, v?: Record<string, string | number>) => translate(lang, k as MessageKey, v);
   const unit = units === 'in' ? 'in' : 'cm';
   const [category, setCategory] = useState<string | undefined>(initial?.category);
@@ -46,6 +50,7 @@ export function ItemForm({ initial, onSaved }: Props) {
     Object.fromEntries(Object.entries(initial?.garmentMeasurements ?? {}).map(([d, v]) => [d, String(fromCm(v, units))])),
   );
   const [photo, setPhoto] = useState<File | null | undefined>(undefined);
+  const [photoKey, setPhotoKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -72,6 +77,7 @@ export function ItemForm({ initial, onSaved }: Props) {
     setPurchasedAt('');
     setMeasure({});
     setPhoto(undefined);
+    setPhotoKey((k) => k + 1);
   }
 
   async function submit(e: FormEvent) {
@@ -115,6 +121,7 @@ export function ItemForm({ initial, onSaved }: Props) {
         setAdded(itemName(tt, { category, colours: [colour] }));
         setError(null);
         reset();
+        window.scrollTo(0, 0);
         onSaved(id);
       }
     } catch {
@@ -127,20 +134,18 @@ export function ItemForm({ initial, onSaved }: Props) {
   return (
     <form onSubmit={(e) => void submit(e)} noValidate>
       {added ? (
-        <p role="status" className="mb-4 rounded-md bg-card p-3 text-sm text-ink" data-testid="added">
+        <p role="status" className="mb-4 rounded-2xl bg-soft p-4 text-sm font-semibold text-accent" data-testid="added">
           {t('wardrobe.added', { name: added })}
         </p>
       ) : null}
 
-      <h2 className="font-serif text-lg text-ink">{t('wardrobe.step.category')}</h2>
+      <h2 className="font-display text-lg text-ink">{t('wardrobe.step.category')}</h2>
       {!initial ? (
         <>
           <p className="mt-1 text-xs text-muted">{t('wardrobe.basics')}</p>
-          <div className="mt-2 flex flex-wrap gap-2" data-testid="basics">
+          <div className="mt-2 grid grid-cols-3 gap-2" data-testid="basics">
             {BASICS.map((id) => (
-              <Chip key={id} pressed={category === id} onClick={() => setCategory(id)}>
-                {tt(`item.${id}`)}
-              </Chip>
+              <KindTile key={id} id={id} label={kindName(tt, id)} side={side} pressed={category === id} onClick={() => setCategory(id)} />
             ))}
           </div>
         </>
@@ -148,20 +153,18 @@ export function ItemForm({ initial, onSaved }: Props) {
       <details className="mt-3" open={!!initial}>
         <summary className="min-h-11 cursor-pointer py-3 text-sm text-accent">{t('wardrobe.allCategories')}</summary>
         {SLOTS.map((slot) => (
-          <div key={slot} className="mt-2">
-            <p className="text-xs text-muted">{tt(`slot.${slot}`)}</p>
-            <div className="mt-1 flex flex-wrap gap-2">
+          <div key={slot} className="mt-4">
+            <p className="text-sm font-semibold text-ink">{tt(`slot.${slot}`)}</p>
+            <div className="mt-1 grid grid-cols-3 gap-2">
               {CATALOG_IDS.filter((id) => ITEM_META[id].slot === slot).map((id) => (
-                <Chip key={id} pressed={category === id} onClick={() => setCategory(id)}>
-                  {tt(`item.${id}`)}
-                </Chip>
+                <KindTile key={id} id={id} label={kindName(tt, id)} side={side} pressed={category === id} onClick={() => setCategory(id)} />
               ))}
             </div>
           </div>
         ))}
       </details>
 
-      <h2 className="mt-6 font-serif text-lg text-ink">{t('wardrobe.step.colour')}</h2>
+      <h2 className="mt-6 font-display text-lg text-ink">{t('wardrobe.step.colour')}</h2>
       <div className="mt-2 flex flex-wrap gap-2" data-testid="main-colour">
         {COLOURS.map((c) => (
           <Chip key={c} pressed={colour === c} onClick={() => setColour(c)} swatch={COLOUR_HEX[c]}>
@@ -169,6 +172,17 @@ export function ItemForm({ initial, onSaved }: Props) {
           </Chip>
         ))}
       </div>
+
+      <h2 className="mt-6 font-display text-lg text-ink">{t('wardrobe.photo')}</h2>
+      <p className="mt-1 text-xs text-muted">{t('wardrobe.photoHint')}</p>
+      <div className="mt-2">
+        <FilePick key={photoKey} label={t(initial?.photoId !== undefined && photo !== null ? 'wardrobe.changePhoto' : 'wardrobe.pickPhoto')} chosen={photo?.name} accept="image/*" onPick={setPhoto} testId="photo" />
+      </div>
+      {initial?.photoId !== undefined && photo !== null ? (
+        <button type="button" className="min-h-11 text-sm text-muted underline" onClick={() => setPhoto(null)}>
+          {t('wardrobe.removePhoto')}
+        </button>
+      ) : null}
 
       <ErrorText>{error}</ErrorText>
       <button type="submit" className="btn-primary mt-5 w-full" disabled={busy}>
@@ -269,22 +283,21 @@ export function ItemForm({ initial, onSaved }: Props) {
               </div>
             </div>
           ) : null}
-          <label className="block">
-            <span className="text-sm font-semibold text-ink">{t('wardrobe.photo')}</span>
-            <span className="mt-1 block text-xs text-muted">{t('wardrobe.photoHint')}</span>
-            <input type="file" accept="image/*" className="mt-2 block text-sm" onChange={(e) => setPhoto(e.target.files?.[0] ?? undefined)} data-testid="photo" />
-          </label>
-          {initial?.photoId !== undefined ? (
-            <button type="button" className="min-h-11 text-sm text-muted underline" onClick={() => setPhoto(null)}>
-              {t('wardrobe.removePhoto')}
-            </button>
-          ) : null}
           <button type="submit" className="btn-primary w-full" disabled={busy}>
             {initial ? t('common.save') : t('wardrobe.addButton')}
           </button>
         </div>
       ) : null}
     </form>
+  );
+}
+
+function KindTile({ id, label, side, pressed, onClick }: { id: CatalogId; label: string; side: GarmentSide; pressed: boolean; onClick: () => void }) {
+  return (
+    <button type="button" aria-pressed={pressed} onClick={onClick} className={`rounded-2xl p-1.5 text-left ${pressed ? 'bg-accent text-white' : 'bg-card text-ink'}`}>
+      <GarmentPhoto catalog={id} side={side} className="aspect-square w-full" />
+      <span className="block px-1 pt-1.5 pb-1 text-xs leading-snug">{label}</span>
+    </button>
   );
 }
 
@@ -307,7 +320,7 @@ function TextInput({ label, value, onChange, testId, type = 'text' }: { label: s
         inputMode={type === 'number' ? 'decimal' : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1 block min-h-11 w-full rounded-md border border-line bg-paper px-2"
+        className="mt-1 block min-h-11 w-full rounded-xl border border-line bg-paper px-2"
         data-testid={testId}
       />
     </label>

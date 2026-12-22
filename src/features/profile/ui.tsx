@@ -9,7 +9,7 @@ export function Chip({ pressed, onClick, children, swatch }: { pressed: boolean;
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm ${pressed ? 'border-ink bg-ink text-paper' : 'border-line bg-card text-ink'}`}
+      className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm ${pressed ? 'border-accent bg-accent text-white' : 'border-line bg-card text-ink'}`}
     >
       {swatch ? <span aria-hidden="true" className="h-4 w-4 rounded-full border border-line" style={{ background: swatch }} /> : null}
       {children}
@@ -20,7 +20,7 @@ export function Chip({ pressed, onClick, children, swatch }: { pressed: boolean;
 export function Section({ title, children, note }: { title: string; children: ReactNode; note?: string }) {
   return (
     <section className="mt-6">
-      <h2 className="font-serif text-lg text-ink">{title}</h2>
+      <h2 className="font-display text-lg text-ink">{title}</h2>
       {note ? <p className="mt-1 text-xs text-muted">{note}</p> : null}
       <div className="mt-3">{children}</div>
     </section>
@@ -30,7 +30,7 @@ export function Section({ title, children, note }: { title: string; children: Re
 export function ErrorText({ children }: { children: ReactNode }) {
   if (!children) return null;
   return (
-    <p role="alert" className="mt-2 text-sm text-accent">
+    <p role="alert" className="mt-2 text-sm text-like">
       {children}
     </p>
   );

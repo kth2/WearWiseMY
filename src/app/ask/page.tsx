@@ -13,6 +13,7 @@ import { lastWornMap } from '@/engine/wardrobeStats';
 import { getColours, getFits, latestMeasurements } from '@/features/profile/repo';
 import { getAiConfig } from '@/features/ai/settings';
 import { explain, interpret, type Intent, type ResultSummary } from '@/features/ai/assistant';
+import { ItemPhoto } from '@/features/wardrobe/ItemPhoto';
 import { itemName } from '@/features/wardrobe/names';
 
 interface Answer {
@@ -82,7 +83,7 @@ export default function AskPage() {
       <PageHeader title={t('ask.title')} backHref="/" />
       <div className="px-5">
         {ready && cfg === null ? (
-          <p className="rounded-md bg-card p-3 text-sm text-muted" data-testid="ask-no-ai">
+          <p className="rounded-xl bg-card p-3 text-sm text-muted" data-testid="ask-no-ai">
             {t('ask.noAi')}{' '}
             <Link href="/me/ai/" className="text-accent underline">
               {t('ask.setup')}
@@ -92,7 +93,7 @@ export default function AskPage() {
         <form onSubmit={(e) => void ask(e)} className="mt-4">
           <label className="block">
             <span className="text-sm font-semibold text-ink">{t('ask.label')}</span>
-            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={500} placeholder={t('ask.placeholder')} className="mt-1 block w-full rounded-md border border-line bg-paper p-3 text-sm" data-testid="ask-input" />
+            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={500} placeholder={t('ask.placeholder')} className="mt-1 block w-full rounded-xl border border-line bg-card p-3 text-base" data-testid="ask-input" />
           </label>
           <button type="submit" className="btn-primary mt-3" disabled={busy || !text.trim()}>
             {busy ? t('ask.thinking') : t('ask.send')}
@@ -102,7 +103,7 @@ export default function AskPage() {
 
         <ol className="mt-6 space-y-6">
           {answers.map((a, i) => (
-            <li key={answers.length - i} className="rounded-xl bg-card p-4" data-testid="answer">
+            <li key={answers.length - i} className="rounded-2xl bg-card p-4" data-testid="answer">
               <p className="text-sm font-semibold text-ink">{a.question}</p>
               <p className="mt-1 text-xs text-muted" data-testid="answer-intent">
                 {t(a.intentSource === 'ai' ? 'ask.intentAi' : 'ask.intentRules', { occasion: tt(`occasion.${a.intent.occasion}`) })}
@@ -114,7 +115,7 @@ export default function AskPage() {
                 </p>
               ) : null}
               {a.error ? (
-                <p className="mt-2 text-xs text-accent" data-testid="answer-error">
+                <p className="mt-2 text-xs text-like" data-testid="answer-error">
                   {t('ask.fallback', { error: a.error })}
                 </p>
               ) : null}
@@ -124,8 +125,12 @@ export default function AskPage() {
                   <ol className="mt-1 space-y-2 text-sm">
                     {a.outfits.map((o, j) => (
                       <li key={j}>
+                        <span className="mb-2 flex gap-2">
+                          {o.items.map((x) => (
+                            <ItemPhoto key={x.id} item={x} className="h-16 w-16" />
+                          ))}
+                        </span>
                         <span className="text-ink">{o.items.map((x) => itemName(tt, x)).join(t('common.listSep'))}</span>
-                        <span className="block text-xs text-muted">{t('today.score', { score: o.score })}</span>
                       </li>
                     ))}
                   </ol>

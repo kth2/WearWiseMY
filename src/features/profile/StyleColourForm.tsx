@@ -56,7 +56,7 @@ function Inner({ onDone, doneLabel, onSkip, initialStyles, initialColours }: For
               {styles.map((s, i) => {
                 const name = t(labelKey('style', s));
                 return (
-                  <li key={s} className="flex items-center justify-between rounded-md bg-card px-3 py-1">
+                  <li key={s} className="flex items-center justify-between rounded-xl bg-card px-3 py-1">
                     <span className="text-sm text-ink">
                       {i + 1}. {name}
                     </span>
@@ -81,7 +81,7 @@ function Inner({ onDone, doneLabel, onSkip, initialStyles, initialColours }: For
           {COLOURS.map((c) => {
             const name = t(labelKey('colour', c));
             return (
-              <li key={c} className="flex items-center justify-between gap-2 rounded-md bg-card px-3 py-1">
+              <li key={c} className="flex items-center justify-between gap-2 rounded-xl bg-card px-3 py-1">
                 <span className="flex items-center gap-2 text-sm text-ink">
                   <span aria-hidden="true" className="h-5 w-5 rounded-full border border-line" style={{ background: COLOUR_HEX[c] }} />
                   {name}
@@ -93,7 +93,7 @@ function Inner({ onDone, doneLabel, onSkip, initialStyles, initialColours }: For
                       type="button"
                       aria-pressed={colours[c] === g}
                       onClick={() => setLocalColours((cur) => ({ ...cur, [c]: cur[c] === g ? undefined : g }))}
-                      className={`min-h-11 rounded-full px-2 text-xs ${colours[c] === g ? 'bg-ink text-paper' : 'text-muted'}`}
+                      className={`min-h-11 rounded-full px-2 text-xs ${colours[c] === g ? 'bg-accent text-white' : 'text-muted'}`}
                     >
                       {t(labelKey('colour', g))}
                     </button>

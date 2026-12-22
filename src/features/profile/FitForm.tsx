@@ -28,13 +28,13 @@ function Inner({ onDone, doneLabel, onSkip, initial }: FormProps & { initial: Re
       <p className="text-sm text-muted">{t('fit.intro')}</p>
       <ul className="mt-4 space-y-3">
         {FIT_CATEGORIES.map((c) => (
-          <li key={c} className="rounded-xl bg-card p-3">
+          <li key={c} className="rounded-2xl bg-card p-3">
             <label className="flex items-center justify-between gap-3">
               <span className="text-sm text-ink">{t(labelKey('fitCat', c))}</span>
               <select
                 value={fits[c]}
                 onChange={(e) => setFits((f) => ({ ...f, [c]: e.target.value as Fit }))}
-                className="min-h-11 rounded-md border border-line bg-paper px-3 text-sm"
+                className="min-h-11 rounded-xl border border-line bg-paper px-3 text-sm"
               >
                 {FITS.map((f) => (
                   <option key={f} value={f}>

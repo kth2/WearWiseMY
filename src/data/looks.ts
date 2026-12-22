@@ -1,5 +1,7 @@
 import type { CatalogId, FabricId } from './catalog';
-import type { Fit } from '@/db/types';
+import type { Fit, Section as ProfileSection } from '@/db/types';
+import { imagesFor } from './inspiration';
+import type { OccasionId } from './profileOptions';
 
 /**
  * Shop-the-look: for every inspiration style, the pieces that make the look (women and men),
@@ -217,8 +219,54 @@ export function lookCandidates(profileStyles: string[]): string[] {
   return out.length ? out : DEFAULT_LOOKS;
 }
 
-/** A different look each day, stable within the day. `shift` moves to the next one ("换一个"). */
-export function lookOfTheDay(candidates: string[], date: Date, shift = 0): string {
-  const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000);
-  return candidates[(day + shift) % candidates.length]!;
+/** Looks that suit each occasion; an everyday outing simply follows the user's styles. */
+export const OCCASION_LOOKS: Partial<Record<OccasionId, string[]>> = {
+  work: ['jp-office', 'kr-office', 'business', 'sea-smart-casual'],
+  interview: ['business', 'kr-office', 'jp-office'],
+  wedding: ['elegant', 'formal', 'cn-elegant'],
+  festive: ['cn-heritage', 'modest', 'id-contemporary', 'elegant'],
+  dining: ['kr-smart-casual', 'elegant', 'sea-smart-casual'],
+  sport: ['sporty', 'kr-street', 'cn-street'],
+};
+
+export type LookSide = 'women' | 'men';
+
+export const lookSide = (section: ProfileSection | undefined): LookSide | null => (section === 'menswear' ? 'men' : section === 'womenswear' ? 'women' : null);
+
+const hasPhoto = (styleId: string, side: LookSide) => imagesFor(styleId, side).length > 0;
+
+/**
+ * Looks for an occasion: those that match the user's styles first, then the rest for that occasion.
+ * Looks with no photo for the user's side go last, so the picture always fits the person.
+ */
+export function looksForOccasion(occasion: OccasionId, profileStyles: string[], side: LookSide | null): string[] {
+  const mine = lookCandidates(profileStyles);
+  const fit = OCCASION_LOOKS[occasion];
+  const ordered = fit ? [...fit.filter((s) => mine.includes(s)), ...fit.filter((s) => !mine.includes(s))] : mine;
+  return side ? [...ordered.filter((s) => hasPhoto(s, side)), ...ordered.filter((s) => !hasPhoto(s, side))] : ordered;
+}
+
+/**
+ * The order of looks on the home screen: a different one each day from those that match the user's styles,
+ * then ("换一套") the rest of those, then the others for the occasion.
+ */
+export function looksForToday(occasion: OccasionId, profileStyles: string[], side: LookSide | null, date: Date): string[] {
+  const all = looksForOccasion(occasion, profileStyles, side);
+  const mine = lookCandidates(profileStyles);
+  const matching = profileStyles.length ? all.filter((s) => mine.includes(s) && (!side || hasPhoto(s, side))) : all;
+  const first = matching.length ? matching : all;
+  const start = dayNumber(date) % first.length;
+  return [...first.slice(start), ...first.slice(0, start), ...all.filter((s) => !first.includes(s))];
+}
+
+/** Which side a look is shown for. With "no preference" the two sides take turns. */
+export function sideForLook(section: ProfileSection | undefined, styleId: string, turn: number): LookSide {
+  const own = lookSide(section);
+  if (own) return own;
+  const next: LookSide = turn % 2 ? 'men' : 'women';
+  return hasPhoto(styleId, next) ? next : next === 'women' ? 'men' : 'women';
+}
+
+export function dayNumber(date: Date): number {
+  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000);
 }

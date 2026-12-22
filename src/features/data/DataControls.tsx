@@ -51,8 +51,8 @@ export function DataControls() {
   }
 
   return (
-    <section className="mx-5 mt-6 rounded-xl border border-line p-5" data-testid="data-controls">
-      <h2 className="font-serif text-xl text-ink">{t('data.title')}</h2>
+    <section className="mx-5 mt-6 rounded-3xl bg-card p-5" data-testid="data-controls">
+      <h2 className="font-display text-xl text-ink">{t('data.title')}</h2>
       <p className="mt-1 text-xs text-muted">{t('data.intro')}</p>
 
       <h3 className="mt-5 text-sm font-semibold text-ink">{t('data.export')}</h3>
@@ -67,9 +67,12 @@ export function DataControls() {
 
       <h3 className="mt-6 text-sm font-semibold text-ink">{t('data.import')}</h3>
       <p className="mt-1 text-xs text-muted">{t('data.importHint')}</p>
-      <input type="file" accept="application/json,.json" className="mt-2 block text-sm" onChange={(e) => void pickFile(e.target.files?.[0])} data-testid="import-file" />
+      <label className="btn-secondary mt-2 inline-flex cursor-pointer items-center focus-within:outline-2 focus-within:outline-accent">
+        {t('data.importPick')}
+        <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void pickFile(e.target.files?.[0])} data-testid="import-file" />
+      </label>
       {pending ? (
-        <div className="mt-3 rounded-md bg-card p-3 text-sm" data-testid="import-confirm">
+        <div className="mt-3 rounded-xl bg-paper p-3 text-sm" data-testid="import-confirm">
           <p className="text-ink">{t('data.importConfirm', { date: pending.exportedAt.slice(0, 10) })}</p>
           <div className="mt-2 flex gap-3">
             <button type="button" className="btn-primary" onClick={() => void doImport()}>
@@ -85,10 +88,10 @@ export function DataControls() {
       <h3 className="mt-6 text-sm font-semibold text-ink">{t('data.delete')}</h3>
       <p className="mt-1 text-xs text-muted">{t('data.deleteHint')}</p>
       {confirmDelete ? (
-        <div className="mt-2 rounded-md bg-card p-3 text-sm" data-testid="delete-confirm">
+        <div className="mt-2 rounded-xl bg-paper p-3 text-sm" data-testid="delete-confirm">
           <p className="text-ink">{t('data.deleteConfirm')}</p>
           <div className="mt-2 flex gap-3">
-            <button type="button" className="min-h-11 rounded-full bg-accent px-4 text-sm text-paper" onClick={() => void doDelete()}>
+            <button type="button" className="min-h-11 rounded-full bg-like px-4 text-sm text-white" onClick={() => void doDelete()}>
               {t('data.deleteYes')}
             </button>
             <button type="button" className="min-h-11 px-3 text-sm text-muted underline" onClick={() => setConfirmDelete(false)}>
@@ -97,7 +100,7 @@ export function DataControls() {
           </div>
         </div>
       ) : (
-        <button type="button" className="mt-2 min-h-11 rounded-full border border-accent px-4 text-sm text-accent" onClick={() => setConfirmDelete(true)} data-testid="delete-all">
+        <button type="button" className="mt-2 min-h-11 rounded-full border border-like px-4 text-sm text-like" onClick={() => setConfirmDelete(true)} data-testid="delete-all">
           {t('data.deleteButton')}
         </button>
       )}

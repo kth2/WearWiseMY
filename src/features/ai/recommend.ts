@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CATALOG_IDS } from '@/data/catalog';
-import { LOOKS, lookCandidates, type LookPiece } from '@/data/looks';
+import { LOOKS, lookSide, looksForOccasion, sideForLook, type LookPiece } from '@/data/looks';
 import type { OccasionId } from '@/data/profileOptions';
 import { UNSURE } from '@/data/profileOptions';
 import type { Profile } from '@/db/types';
@@ -91,14 +91,12 @@ const answerSchema = z.object({
     .max(5),
 });
 
-const sideOf = (section: Profile['section']): LookSection | null => (section === 'menswear' ? 'men' : section === 'womenswear' ? 'women' : null);
-
 /** Checks the AI's looks; keeps only valid ones on the user's side with at least 2 known pieces. */
 export function toRecommendations(json: unknown, i: RecommendInput): Recommendation[] {
   const r = answerSchema.safeParse(json);
   if (!r.success) return [];
   const disliked = Object.entries(i.colours).filter(([, v]) => v === 'dislike').map(([c]) => c);
-  const side = sideOf(i.section);
+  const side = lookSide(i.section);
   const out: Recommendation[] = [];
   for (const l of r.data.looks) {
     if (!STYLE_IDS.includes(l.style)) continue;
@@ -111,28 +109,20 @@ export function toRecommendations(json: unknown, i: RecommendInput): Recommendat
   return out;
 }
 
-/** Looks that suit each occasion, tried before the profile's styles in the rule fallback. */
-const OCCASION_LOOKS: Partial<Record<OccasionId, string[]>> = {
-  work: ['jp-office', 'kr-office', 'business', 'sea-smart-casual'],
-  interview: ['business', 'kr-office', 'jp-office'],
-  wedding: ['elegant', 'formal', 'cn-elegant'],
-  festive: ['cn-heritage', 'modest', 'id-contemporary', 'elegant'],
-  dining: ['kr-smart-casual', 'elegant', 'sea-smart-casual'],
-  sport: ['sporty'],
-};
-
 /** No AI: three looks from the occasion and the profile's styles, avoiding disliked colours. */
 export function ruleRecommendations(i: RecommendInput): Recommendation[] {
   const disliked = Object.entries(i.colours).filter(([, v]) => v === 'dislike').map(([c]) => c);
-  const fromStyles = lookCandidates(i.styles);
-  const forOccasion = OCCASION_LOOKS[i.occasion] ?? [];
-  const ordered = [...forOccasion.filter((s) => fromStyles.includes(s)), ...forOccasion, ...fromStyles].filter((s, n, a) => a.indexOf(s) === n && LOOKS[s]);
-  const section = sideOf(i.section) ?? 'women';
-  return ordered.slice(0, 3).map((styleId) => ({
-    styleId,
-    section,
-    pieces: cleanPieces(LOOKS[styleId]![section], styleId, section, disliked).pieces,
-  }));
+  const side = lookSide(i.section);
+  const ordered = [...looksForOccasion(i.occasion, i.styles, side), ...looksForOccasion('daily', i.styles, side)].filter((s, n, a) => a.indexOf(s) === n && LOOKS[s]);
+  return ordered.slice(0, 3).map((styleId, n) => {
+    const section = sideForLook(i.section, styleId, n);
+    return { styleId, section, pieces: lookPieces(styleId, section, disliked) };
+  });
+}
+
+/** A look's own pieces, with colours the user dislikes swapped for neutral ones. */
+export function lookPieces(styleId: string, section: LookSection, disliked: string[]): LookPiece[] {
+  return cleanPieces(LOOKS[styleId]![section], styleId, section, disliked).pieces;
 }
 
 export type RecommendResult = { looks: Recommendation[]; source: 'ai' | 'rules'; error?: AiError | 'invalid' };

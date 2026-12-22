@@ -16,7 +16,7 @@ export function MeasurementHistory() {
   const fmt = new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 'en-MY', { year: 'numeric', month: 'short', day: 'numeric' });
   return (
     <section className="mt-8 mb-8" data-testid="measurement-history">
-      <h2 className="font-serif text-lg text-ink">{t('profile.history')}</h2>
+      <h2 className="font-display text-lg text-ink">{t('profile.history')}</h2>
       {MEASUREMENTS.map((spec) => {
         const rows = all.filter((m) => m.type === spec.type).sort((a, b) => b.recordedAt.localeCompare(a.recordedAt) || (b.id ?? 0) - (a.id ?? 0));
         if (rows.length === 0) return null;

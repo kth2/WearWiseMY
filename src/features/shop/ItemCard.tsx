@@ -1,16 +1,18 @@
 'use client';
 
-import { ShopLink } from './ShopLink';
 import Link from 'next/link';
 import { useState } from 'react';
+import { GarmentPhoto } from '@/components/GarmentPhoto';
+import { garmentPhoto, sideFromSection } from '@/data/garments';
 import { useI18n } from '@/i18n/I18nProvider';
 import { translate, type MessageKey } from '@/i18n';
-import { COLOUR_HEX } from '@/data/profileOptions';
 import { labelKey } from '@/features/profile/labels';
 import { RETAILERS, categoryPage, keywords, nextTier, searchUrl, type Tier } from '@/engine/search';
 import { formatSizeHint, specText } from '@/engine/shoppingSpec';
 import { catalogEntry, type CatalogId } from '@/data/catalog';
 import type { KeywordOverride, Section } from '@/db/types';
+import { kindName } from '@/features/wardrobe/names';
+import { ShopLink } from './ShopLink';
 import { addSearchFeedback, addToShoppingList, setKeywordOverride } from './repo';
 import type { ChecklistRow } from './useChecklist';
 
@@ -23,7 +25,7 @@ interface Props {
 }
 
 export function ItemCard({ row, section, override, inList, feedback }: Props) {
-  const { t, lang, units, profile } = useI18n();
+  const { t, lang, units } = useI18n();
   const tt = (k: string, v?: Record<string, string | number>) => translate(lang, k as MessageKey, v);
   const [open, setOpen] = useState(false);
   const [tier, setTier] = useState<Tier>('precise');
@@ -38,7 +40,6 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
     zh: override?.zh ?? keywords(src, section, 'zh', tier),
     en: override?.en ?? keywords(src, section, 'en', tier),
   };
-  const name = t(labelKey('item', catalog));
   const sizeKind = catalogEntry(catalog).sizeKind;
   const testId = `item-${item.id}`;
 
@@ -67,101 +68,59 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
     }
   }
 
-  const budget =
-    profile?.budgetMinRm !== undefined || profile?.budgetMaxRm !== undefined
-      ? t('shop.budget', { min: profile?.budgetMinRm ?? 0, max: profile?.budgetMaxRm ?? '…' })
-      : t('shop.budgetNone');
+  // Only facts the user can use; missing measurements are asked for once, at the top of the page.
+  const hints = spec.sizeHints.filter((h) => h.kind !== 'missing' && h.kind !== 'none').map((h) => formatSizeHint(h, tt, units));
+  const side = sideFromSection(section);
+  const photoColour = colours.find((c) => garmentPhoto(catalog, c, side)?.colourMatches) ?? colours[0];
 
   return (
-    <li id={testId} className={`scroll-mt-4 rounded-xl bg-card p-4 ${row.owned ? 'opacity-70' : ''}`} data-testid={testId}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="eyebrow">#{item.priority}</p>
-          <h3 className="font-serif text-lg text-ink">
-            {name}
-            {item.qty > 1 ? <span className="ml-1 text-sm text-muted">×{item.qty}</span> : null}
-          </h3>
-          <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted">
+    <li id={testId} className="scroll-mt-4 rounded-2xl bg-card p-3" data-testid={testId}>
+      <button type="button" className="flex w-full items-start gap-3 text-left" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <GarmentPhoto catalog={catalog} colour={photoColour} side={side} swatch={false} className="h-24 w-24" />
+        <span className="min-w-0 flex-1 py-0.5">
+          <span className="flex items-start justify-between gap-2">
+            <span className="font-semibold text-ink">
+              {kindName(tt, catalog)}
+              {item.qty > 1 ? <span className="ml-1 font-normal text-muted">{t('shop.qty', { n: item.qty })}</span> : null}
+            </span>
+            {row.owned ? <span className="badge shrink-0" data-testid="owned">{t('shop.owned')}</span> : inList ? <span className="badge shrink-0">{t('shop.inListShort')}</span> : null}
+          </span>
+          <span className="mt-1 flex flex-wrap gap-x-2 text-sm text-muted">
             {colours.map((c) => (
-              <span key={c} className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5" data-testid="colour">
-                <span aria-hidden="true" className="h-3 w-3 rounded-full border border-line" style={{ background: COLOUR_HEX[c as keyof typeof COLOUR_HEX] }} />
-                {t(labelKey('colour', c))}
-              </span>
+              <span key={c} data-testid="colour">{t(labelKey('colour', c))}</span>
             ))}
-            <span>· {t(labelKey('fit', fit))}</span>
-            <span>· {t(labelKey('fabric', item.fabric))}</span>
-          </p>
-        </div>
-        {row.owned ? <span className="badge shrink-0" data-testid="owned">{t('shop.owned')}</span> : null}
-      </div>
-      <p className="mt-2 text-sm text-ink">{item.reason[lang === 'zh' ? 'zh' : 'en']}</p>
-      {row.colourReplaced ? <p className="mt-1 text-xs text-accent">{t('shop.colourReplaced')}</p> : null}
-      <ul className="mt-2 space-y-0.5 text-xs text-muted" data-testid="size-hints">
-        {spec.sizeHints.map((h, i) => (
-          <li key={i}>{formatSizeHint(h, tt, units)}</li>
-        ))}
-        <li>{budget}</li>
-      </ul>
-
-      <button type="button" className="mt-2 min-h-11 text-sm text-accent" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? t('shop.hide') : t('shop.details')}
+            {fit === 'regular' ? null : <span>{t(labelKey('fit', fit))}</span>}
+          </span>
+          <span className="mt-1 block text-sm leading-snug text-muted">{item.reason[lang === 'zh' ? 'zh' : 'en']}</span>
+          <span className="mt-1.5 block text-sm font-semibold text-accent">{open ? t('shop.hide') : t('shop.details')}</span>
+        </span>
       </button>
+      {hints.length ? (
+        <ul className="mt-2 flex flex-wrap gap-2 text-xs text-ink" data-testid="size-hints">
+          {hints.map((h) => (
+            <li key={h} className="rounded-lg bg-soft px-2 py-1">{h}</li>
+          ))}
+        </ul>
+      ) : null}
 
       {open ? (
-        <div className="mt-2 border-t border-line pt-3">
-          <p className="text-xs font-semibold text-ink">{t('shop.keywords')}</p>
-          <p className="text-xs text-muted" data-testid="tier">{t('shop.tierNow', { tier: t(`shop.tier.${tier}` as MessageKey) })}</p>
-          {(['en', 'zh'] as const).map((l) => (
-            <label key={l} className="mt-2 block">
-              <span className="text-xs text-muted">{t(l === 'zh' ? 'shop.keywordsZh' : 'shop.keywordsEn')}</span>
-              <input
-                key={`${l}-${tier}-${override?.[l] ?? ''}`}
-                defaultValue={kw[l]}
-                onBlur={(e) => {
-                  if (e.target.value.trim() !== kw[l]) void setKeywordOverride(row.itemKey, l, e.target.value);
-                }}
-                data-testid={`kw-${l}`}
-                className="mt-1 block min-h-11 w-full rounded-md border border-line bg-paper px-3 text-sm"
-              />
-            </label>
-          ))}
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" className="min-h-11 rounded-full border border-line px-3 text-sm" onClick={() => void relax()} disabled={tier === 'loose' && !override}>
-              {t('shop.relax')}
-            </button>
-            <button type="button" className="min-h-11 rounded-full border border-line px-3 text-sm" onClick={() => void wrong()}>
-              {t('shop.wrongResults')}
-            </button>
-            {override || tier !== 'precise' ? (
-              <button
-                type="button"
-                className="min-h-11 px-2 text-xs text-muted underline"
-                onClick={() => {
-                  void setKeywordOverride(row.itemKey, 'zh', '').then(() => setKeywordOverride(row.itemKey, 'en', ''));
-                  setTier('precise');
-                }}
-              >
-                {t('shop.resetKeywords')}
-              </button>
-            ) : null}
-          </div>
-          {feedback > 0 ? <p className="mt-1 text-xs text-muted">{t('shop.feedbackCount', { count: feedback })}</p> : null}
-
-          <p className="mt-4 text-xs font-semibold text-ink">{t('shop.search')}</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-3 border-t border-line pt-3">
+          {row.colourReplaced ? <p className="mb-2 text-xs text-muted">{t('shop.colourReplaced')}</p> : null}
+          <div className="grid grid-cols-2 gap-2">
             {RETAILERS.map((r) => (
               <ShopLink
                 key={r.id}
                 href={searchUrl(r, r.lang === 'zh' ? kw.zh : kw.en)}
                 onOpen={() => setLastRetailer(r.id)}
-                className="flex min-h-11 items-center justify-center rounded-full bg-ink px-3 text-sm text-paper"
+                className="flex min-h-11 items-center justify-between gap-1 rounded-xl bg-soft px-3 text-sm font-semibold text-accent"
                 testId={`link-${r.id}`}
               >
-                {r.name}
+                <span>{r.name}</span>
+                <span aria-hidden="true">↗</span>
               </ShopLink>
             ))}
           </div>
-          <div className="mt-2 flex flex-wrap gap-x-3">
+          <div className="mt-1 flex flex-wrap gap-x-4">
             {RETAILERS.map((r) => {
               const url = categoryPage(r, catalog, section);
               return url ? (
@@ -176,26 +135,60 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
               </a>
             ))}
           </div>
-          <p className="mt-1 text-xs text-muted">{t('shop.platformNote')}</p>
-          {sizeKind !== 'none' ? (
-            <Link href={`/shop/size/?kind=${sizeKind === 'dress' ? 'top' : sizeKind}`} className="mt-2 inline-block min-h-11 py-3 text-sm text-accent underline" data-testid="check-size">
-              {t('size.open')}
-            </Link>
-          ) : null}
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" className="min-h-11 rounded-full border border-ink px-3 text-sm" onClick={() => void copy()}>
-              {t('shop.copySpec')}
-            </button>
-            <button
-              type="button"
-              className="min-h-11 rounded-full border border-ink px-3 text-sm disabled:opacity-50"
-              disabled={inList}
-              onClick={() => void addToShoppingList({ ...spec, keywords: kw })}
-            >
+          <div className="mt-1 flex flex-wrap gap-2">
+            <button type="button" className="btn-primary text-sm" disabled={inList} onClick={() => void addToShoppingList({ ...spec, keywords: kw })}>
               {inList ? t('shop.inList') : t('shop.addToList')}
             </button>
+            {sizeKind !== 'none' ? (
+              <Link href={`/shop/size/?kind=${sizeKind === 'dress' ? 'top' : sizeKind}`} className="btn-secondary text-sm" data-testid="check-size">
+                {t('size.open')}
+              </Link>
+            ) : null}
           </div>
+
+          <details className="mt-2">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted">{t('shop.tune')}</summary>
+            <p className="text-xs text-muted" data-testid="tier">{t('shop.tierNow', { tier: t(`shop.tier.${tier}` as MessageKey) })}</p>
+            {(['en', 'zh'] as const).map((l) => (
+              <label key={l} className="mt-2 block">
+                <span className="text-xs text-muted">{t(l === 'zh' ? 'shop.keywordsZh' : 'shop.keywordsEn')}</span>
+                <input
+                  key={`${l}-${tier}-${override?.[l] ?? ''}`}
+                  defaultValue={kw[l]}
+                  onBlur={(e) => {
+                    if (e.target.value.trim() !== kw[l]) void setKeywordOverride(row.itemKey, l, e.target.value);
+                  }}
+                  data-testid={`kw-${l}`}
+                  className="input mt-1 block w-full"
+                />
+              </label>
+            ))}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" className="btn-secondary text-sm" onClick={() => void relax()} disabled={tier === 'loose' && !override}>
+                {t('shop.relax')}
+              </button>
+              <button type="button" className="btn-secondary text-sm" onClick={() => void wrong()}>
+                {t('shop.wrongResults')}
+              </button>
+              <button type="button" className="btn-secondary text-sm" onClick={() => void copy()}>
+                {t('shop.copySpec')}
+              </button>
+              {override || tier !== 'precise' ? (
+                <button
+                  type="button"
+                  className="min-h-11 px-2 text-sm text-muted underline"
+                  onClick={() => {
+                    void setKeywordOverride(row.itemKey, 'zh', '').then(() => setKeywordOverride(row.itemKey, 'en', ''));
+                    setTier('precise');
+                  }}
+                >
+                  {t('shop.resetKeywords')}
+                </button>
+              ) : null}
+            </div>
+            {feedback > 0 ? <p className="mt-2 text-xs text-muted">{t('shop.feedbackCount', { count: feedback })}</p> : null}
+          </details>
         </div>
       ) : null}
       {note ? (
@@ -203,7 +196,7 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
           {t(note)}
         </p>
       ) : null}
-      {copyText ? <textarea readOnly value={copyText} rows={8} className="mt-2 w-full rounded-md border border-line bg-paper p-2 text-xs" /> : null}
+      {copyText ? <textarea readOnly value={copyText} rows={8} className="mt-2 w-full rounded-xl border border-line bg-paper p-2 text-xs" /> : null}
     </li>
   );
 }

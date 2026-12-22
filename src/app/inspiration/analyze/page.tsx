@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { FilePick } from '@/components/FilePick';
 import { PageHeader } from '@/components/PageHeader';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { MessageKey } from '@/i18n';
@@ -86,18 +87,16 @@ function AnalyzeView() {
 
   return (
     <main className="pb-8">
-      <PageHeader title={t('analyze.title')} backHref="/inspiration/" />
-      <p className="mx-5 text-sm text-muted">{t('analyze.intro')}</p>
+      <PageHeader title={t('analyze.title')} intro={t('analyze.intro')} backHref="/inspiration/" />
 
       <div className="mx-5 mt-4">
-        {url ? <img src={url} alt={t('analyze.pictureAlt')} className="max-h-96 w-auto rounded-md" data-testid="analyze-preview" /> : null}
-        <label className="mt-3 block">
-          <span className="text-sm text-ink">{t(url ? 'analyze.pickOther' : 'analyze.pick')}</span>
-          <input type="file" accept="image/*" className="mt-1 block text-sm" onChange={(e) => void pick(e.target.files?.[0])} data-testid="analyze-file" />
-        </label>
+        {url ? <img src={url} alt={t('analyze.pictureAlt')} className="max-h-96 w-auto rounded-xl" data-testid="analyze-preview" /> : null}
+        <div className="mt-3">
+          <FilePick label={t(url ? 'analyze.pickOther' : 'analyze.pick')} accept="image/*" onPick={(f) => void pick(f)} testId="analyze-file" />
+        </div>
       </div>
 
-      <div className="mx-5 mt-4 rounded-md bg-card p-3 text-xs text-muted" data-testid="analyze-disclosure">
+      <div className="mx-5 mt-4 rounded-xl bg-card p-3 text-xs text-muted" data-testid="analyze-disclosure">
         {cfg ? t('analyze.disclosure', { service: t(`ai.provider.${cfg.provider}` as MessageKey) }) : null}
         {cfg === null ? (
           <>
@@ -122,13 +121,13 @@ function AnalyzeView() {
         <section className="mt-6" data-testid="analyze-result">
           <div className="mx-5">
             <p className="eyebrow">{t('analyze.closest')}</p>
-            <h2 className="font-serif text-2xl text-ink" data-testid="analyze-style">
+            <h2 className="font-display text-2xl text-ink" data-testid="analyze-style">
               {t(style.title)} · {t(`inspiration.section.${result.section}`)}
             </h2>
             <p className="mt-1 text-xs text-muted">{t('analyze.aiNote')}</p>
             <div className="mt-2 flex flex-wrap gap-3 text-sm">
               <Link href={`/inspiration/style/?id=${style.id}&s=${result.section}`} className="text-accent underline">
-                {t('analyze.openStyle')} →
+                {t('analyze.openStyle')}
               </Link>
               {fromUpload && !saved ? (
                 <button type="button" className="text-accent underline" onClick={() => void save()} data-testid="analyze-save">

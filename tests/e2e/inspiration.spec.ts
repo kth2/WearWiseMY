@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 test.use({ locale: 'zh-CN' });
@@ -6,8 +7,8 @@ async function start(page: Page) {
   await page.goto('/');
   await page.getByRole('dialog').getByRole('button').click();
   await expect(page).toHaveURL(/\/onboarding\/$/);
-  await page.getByRole('link', { name: '稍后再填' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今日穿搭');
+  await page.getByRole('link', { name: '先逛逛' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天要去哪？');
 }
 
 async function allLoaded(page: Page, selector: string) {
@@ -27,10 +28,29 @@ test('home strip shows five real photos that open their style', async ({ page })
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('日系极简');
 });
 
+test('after choosing menswear, every photo on the home screen shows menswear', async ({ page }) => {
+  const registry = JSON.parse(readFileSync('src/data/inspirationRegistry.json', 'utf8')) as { file: string; shownAs: string }[];
+  await page.goto('/');
+  await page.getByRole('dialog').getByRole('button').click();
+  await page.getByTestId('section-choice').getByRole('button', { name: '男装' }).click();
+  await expect(page.getByTestId('look-choice')).toBeVisible();
+  await page.getByRole('link', { name: '先逛逛' }).click();
+  await expect(page.getByTestId('inspiration-strip').locator('img')).toHaveCount(5);
+  for (let i = 0; i < 12; i++) {
+    const srcs = await page.locator('main img[src*="/inspiration/"]').evaluateAll((els) => els.map((e) => e.getAttribute('src') ?? ''));
+    expect(srcs.length).toBeGreaterThanOrEqual(5);
+    for (const src of srcs) {
+      const photo = registry.find((r) => src.endsWith(r.file.split('/').pop()!));
+      expect(['men', 'mixed'], src).toContain(photo?.shownAs);
+    }
+    await page.getByTestId('today-look-next').click();
+  }
+});
+
 test('inspiration page groups styles by region and filters', async ({ page }) => {
   await start(page);
   await page.goto('/inspiration/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('灵感');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('穿搭灵感');
   for (const r of ['jp', 'kr', 'cntw', 'sea', 'general']) await expect(page.getByTestId(`region-${r}`)).toBeVisible();
   await page.getByRole('button', { name: '韩国', exact: true }).click();
   await expect(page.getByTestId('region-kr')).toBeVisible();
@@ -49,7 +69,7 @@ test('credits list every photo with licence and source', async ({ page }) => {
   await page.goto('/inspiration/');
   await page.getByTestId('credits-link').click();
   const items = page.getByTestId('credits-list').getByRole('listitem');
-  await expect(items).toHaveCount(86);
+  await expect(items).toHaveCount(154);
   await expect(items.first()).toContainText('Pexels License');
   await expect(items.first().getByRole('link', { name: '原图页面' })).toHaveAttribute('href', /^https:\/\/www\.pexels\.com\/photo\//);
 });
