@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { RETAILERS, MAPS, categoryPage, keywords, nextTier, retailersFor, searchUrl, shortQuery, fillUrl } from '@/engine/search';
-import { CATALOG_IDS } from '@/data/catalog';
+import { RETAILERS, MAPS, categoryPage, keywords, nextTier, groupShops, retailersFor, searchUrl, shopUrl, shortQuery, fillUrl } from '@/engine/search';
+import { CATALOG_IDS, type CatalogId } from '@/data/catalog';
+import type { Section } from '@/db/types';
 
 const src = { catalog: 'chino' as const, colour: 'navy', fit: 'slim', fabric: 'stretchCotton' };
 
@@ -46,9 +47,43 @@ describe('search links', () => {
   it('shops with a small range are only offered for what they sell', () => {
     for (const r of RETAILERS) for (const c of r.only ?? []) expect(CATALOG_IDS).toContain(c);
     expect(retailersFor('loafers').map((r) => r.id).slice(0, 2)).toEqual(['bata', 'aldo']);
-    expect(retailersFor('blazer').some((r) => r.only)).toBe(false);
+    expect(retailersFor('blazer').some((r) => r.group === 'sport')).toBe(false);
+    expect(retailersFor('batikShirt').map((r) => r.id)).toContain('kaptenbatik');
     expect(shortQuery(by('jdsports'), 'tshirt', 'black', 'womenswear')).toBe('women t-shirt black');
     expect(shortQuery(by('jdsports'), 'cap', 'black', 'menswear')).toBe('cap black');
+  });
+
+  it('has the Malaysian clothing shops, each with a link that shows the right side', () => {
+    expect(RETAILERS.map((r) => r.id)).toEqual(expect.arrayContaining(['brandsoutlet', 'decathlon', 'cottonon', 'zara', 'giordano', 'oxwhite', 'levis', 'kaptenbatik']));
+    const link = (id: string, catalog: CatalogId, section: Section) => shopUrl(by(id), catalog, section, shortQuery(by(id), catalog, 'black', section));
+    expect(link('decathlon', 'tshirt', 'menswear')).toBe('https://www.decathlon.my/search?query=men%20t-shirt%20black');
+    expect(link('zara', 'blazer', 'menswear')).toBe('https://www.zara.com/my/en/search?searchTerm=blazer%20black&section=MAN');
+    expect(link('zara', 'blazer', 'womenswear')).toBe('https://www.zara.com/my/en/search?searchTerm=blazer%20black&section=WOMAN');
+    expect(link('cottonon', 'tshirt', 'womenswear')).toBe('https://cottonon.com/MY/search/?q=women%20t-shirt');
+  });
+
+  it('Brands Outlet opens its own page for the kind, and only for the side that sells it', () => {
+    const bo = by('brandsoutlet');
+    expect(shopUrl(bo, 'polo', 'menswear', 'x')).toBe('https://www.padini.com/brands/brands-outlet/shopby/men-top_polo_shirt-polo_tee.html');
+    expect(shopUrl(bo, 'polo', 'womenswear', 'x')).toBe('https://www.padini.com/brands/brands-outlet/shopby/ladies-polo_tee.html');
+    expect(retailersFor('maxiDress', 'womenswear')).toContain(bo);
+    expect(retailersFor('maxiDress', 'menswear')).not.toContain(bo);
+    for (const [side, start] of [['menswear', 'men'], ['womenswear', 'ladies']] as const) {
+      for (const [c, url] of Object.entries(bo.kindPages![side])) {
+        expect(CATALOG_IDS).toContain(c);
+        expect(url).toMatch(new RegExp(`^https://www\\.padini\\.com/brands/brands-outlet/shopby/${start}-[a-z_-]+\\.html$`));
+      }
+    }
+  });
+
+  it('groups shops without losing any, shoe shops first for shoes', () => {
+    for (const c of CATALOG_IDS) {
+      const shops = retailersFor(c);
+      const groups = groupShops(shops, (r) => r, c);
+      expect(groups.flatMap((g) => g.items).sort((a, b) => a.id.localeCompare(b.id))).toEqual([...shops].sort((a, b) => a.id.localeCompare(b.id)));
+    }
+    expect(groupShops(retailersFor('loafers'), (r) => r, 'loafers')[0]!.group).toBe('sport');
+    expect(groupShops(retailersFor('tshirt'), (r) => r, 'tshirt').map((g) => g.group)).toEqual(['clothes', 'sport', 'market']);
   });
 
   it('uses Chinese only for Taobao', () => {

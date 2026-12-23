@@ -1,7 +1,7 @@
 import { CATALOG, COLOUR_WORDS, FABRIC_WORDS, FIT_WORDS, GENDER_WORDS } from '@/data/catalog';
 import type { Look, LookPiece } from '@/data/looks';
 import type { MeasurementType } from '@/db/types';
-import { categoryPage, retailersFor, searchUrl, shortQuery, type Retailer } from './search';
+import { categoryPage, retailersFor, shopUrl, shortQuery, type Retailer } from './search';
 import { buildSpec, type ShoppingSpec } from './shoppingSpec';
 import { sizeHints } from './sizing';
 
@@ -36,15 +36,15 @@ export interface PieceLink {
 }
 
 export function pieceLinks(piece: LookPiece, section: LookSection, look: Look): PieceLink[] {
-  const all = retailersFor(piece.catalog);
+  const all = retailersFor(piece.catalog, toSection(section));
   // Every shop is offered: first the specialists for this piece, then those that suit the look, then the rest.
   const shoes = CATALOG[piece.catalog].sizeKind === 'shoes';
-  const rank = (r: Retailer) => (shoes && r.only ? -1 : look.shops.includes(r.id) ? look.shops.indexOf(r.id) : look.shops.length);
+  const rank = (r: Retailer) => (shoes && r.group === 'sport' ? -1 : look.shops.includes(r.id) ? look.shops.indexOf(r.id) : look.shops.length);
   return [...all]
     .sort((a, b) => rank(a) - rank(b))
     .map((retailer) => ({
       retailer,
-      url: searchUrl(retailer, pieceQuery(piece, section, retailer, look)),
+      url: shopUrl(retailer, piece.catalog, toSection(section), pieceQuery(piece, section, retailer, look)),
       fallback: categoryPage(retailer, piece.catalog, toSection(section)),
     }));
 }

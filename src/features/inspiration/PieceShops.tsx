@@ -3,7 +3,7 @@
 import { useI18n } from '@/i18n/I18nProvider';
 import type { Look, LookPiece } from '@/data/looks';
 import { pieceLinks, type LookSection } from '@/engine/lookShopping';
-import { ShopLink } from '@/features/shop/ShopLink';
+import { ShopGroups } from '@/features/shop/ShopGroups';
 
 /** Every shop that sells this kind of piece, as search links, with a button to keep the piece for later. */
 export function PieceShops({ piece, section, look, inList, onAdd }: { piece: LookPiece; section: LookSection; look: Look; inList: boolean; onAdd: () => void }) {
@@ -12,14 +12,11 @@ export function PieceShops({ piece, section, look, inList, onAdd }: { piece: Loo
   const withPage = links.filter((l) => l.fallback);
   return (
     <>
-      <div className="grid grid-cols-2 gap-2">
-        {links.map((l) => (
-          <ShopLink key={l.retailer.id} href={l.url} className="flex min-h-11 items-center justify-between gap-1 rounded-xl bg-soft px-3 text-sm font-semibold text-accent" testId={`look-link-${l.retailer.id}`}>
-            <span>{l.retailer.name}</span>
-            <span aria-hidden="true">↗</span>
-          </ShopLink>
-        ))}
-      </div>
+      <ShopGroups
+        catalog={piece.catalog}
+        links={links}
+        testId="look-link"
+      />
       {inList ? null : (
         <button type="button" className="btn-secondary mt-3 w-full text-sm" onClick={onAdd} data-testid="look-add">
           {t('look.add')}
