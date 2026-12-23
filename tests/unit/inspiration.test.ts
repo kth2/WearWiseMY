@@ -5,7 +5,7 @@ import path from 'node:path';
 import { LOOKS } from '@/data/looks';
 import { WearWiseDB, setDbForTests } from '@/db/schema';
 import { STYLES as PROFILE_STYLES } from '@/data/profileOptions';
-import { HERO, HOME_COVERS, IMAGES, MAGAZINES, REGIONS, SECTION_PHOTOS, STYLES, STYLE_PHOTOS, homeSlots, imageById, imagesFor, magazinesFor, pinterestSearchUrl, styleById, xhsSearchUrl } from '@/data/inspiration';
+import { HERO, HOME_COVERS, IMAGES, MAGAZINES, REGIONS, SECTION_PHOTOS, STYLES, STYLE_PHOTOS, homeSlots, imageById, imagesFor, magazinesFor, pinterestSearchUrl, styleById, stylesFor, xhsSearchUrl } from '@/data/inspiration';
 import { addPinterestLink, linksForStyle, parsePinterestUrl, removePinterestLink } from '@/features/inspiration/pinterest';
 import { EXPORT_TABLES } from '@/features/data/backup';
 import zh from '@/i18n/zh.json';
@@ -56,7 +56,7 @@ describe('image asset registry', () => {
 
 describe('styles', () => {
   it('covers every group with the requested styles, each with photos', () => {
-    for (const r of REGIONS) expect(STYLES.filter((s) => s.region === r).length, r).toBeGreaterThanOrEqual(4);
+    for (const r of REGIONS.filter((x) => x !== 'shaved')) expect(STYLES.filter((s) => s.region === r).length, r).toBeGreaterThanOrEqual(4);
     for (const s of STYLES) expect(imagesFor(s.id).length, s.id).toBeGreaterThanOrEqual(1);
     for (const img of IMAGES) expect(styleById(img.style)?.region, img.id).toBe(img.region);
   });
@@ -78,7 +78,7 @@ describe('styles', () => {
   });
 
   it('every style has photos for both women and men', () => {
-    const missing = STYLES.flatMap((s) => (['women', 'men'] as const).filter((x) => imagesFor(s.id, x).length === 0).map((x) => `${s.id}:${x}`));
+    const missing = STYLES.flatMap((s) => (['women', 'men'] as const).filter((x) => (!s.only || s.only === x) && imagesFor(s.id, x).length === 0).map((x) => `${s.id}:${x}`));
     expect(missing).toEqual([]);
   });
 
@@ -89,11 +89,11 @@ describe('styles', () => {
     }
   });
 
-  it('home shows one cover per group, mixing women and men', () => {
+  it('home shows one cover per group (shaved head has its own page only), mixing women and men', () => {
     for (const section of ['all', 'women', 'men'] as const) {
       const slots = homeSlots(section);
       expect(slots).toHaveLength(HOME_COVERS[section].length);
-      expect(new Set(slots.map((s) => s.style.region)).size).toBe(REGIONS.length);
+      expect(new Set(slots.map((s) => s.style.region)).size).toBe(REGIONS.length - 1);
       for (const s of slots) expect(s.image.style).toBe(s.style.id);
     }
     expect(homeSlots('all').some((s) => s.image.shownAs === 'men')).toBe(true);
@@ -126,6 +126,16 @@ describe('styles', () => {
     for (const s of STYLES.filter((x) => x.trend)) {
       expect(s.trend!.url, s.id).toMatch(/^https:\/\//);
       expect(LOOKS[s.id], s.id).toBeTruthy();
+    }
+  });
+
+  it('shaved-head styles are menswear only: in the men and mixed views, never under women', () => {
+    expect(stylesFor('shaved', 'women')).toEqual([]);
+    for (const section of ['all', 'men'] as const) expect(stylesFor('shaved', section).map((s) => s.id)).toEqual(['bald-casual', 'bald-smart', 'bald-minimal']);
+    for (const s of stylesFor('shaved')) {
+      expect(imagesFor(s.id).length, s.id).toBeGreaterThanOrEqual(2);
+      expect(imagesFor(s.id).every((i) => i.shownAs === 'men'), s.id).toBe(true);
+      expect(s.tips!.items.length).toBeGreaterThan(0);
     }
   });
 

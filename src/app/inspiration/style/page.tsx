@@ -13,6 +13,7 @@ import { FallbackCover, InspoImage } from '@/features/inspiration/InspoImage';
 import { MoreInspiration } from '@/features/inspiration/MoreInspiration';
 import { PinterestPanel } from '@/features/inspiration/PinterestPanel';
 import { ShopTheLook } from '@/features/inspiration/ShopTheLook';
+import { StyleTips } from '@/features/inspiration/StyleTips';
 import { myInspirationFor } from '@/features/inspiration/myInspiration';
 import { OwnImage } from '@/features/inspiration/OwnImage';
 import { MyInspirationPanel } from '@/features/inspiration/MyInspirationPanel';
@@ -25,7 +26,7 @@ function StyleView() {
   const style = styleById(params.get('id'));
   const fromUrl = params.get('s');
   const [picked, setSection] = useState<Section | null>(fromUrl === 'women' || fromUrl === 'men' ? fromUrl : null);
-  const section = picked ?? sectionFromProfile(profile?.section);
+  const section = style?.only ?? picked ?? sectionFromProfile(profile?.section);
   const lookSection = section === 'all' ? sideForLook(profile?.section, style?.id ?? '', 0) : section;
 
   const mine = useLiveQuery(() => myInspirationFor(style?.id ?? '-'), [style?.id]) ?? [];
@@ -44,13 +45,15 @@ function StyleView() {
   return (
     <main>
       <PageHeader title={t(style.title)} backHref="/inspiration/" />
-      <div className="flex gap-2 px-5" role="group" aria-label={t('inspiration.filterSection')}>
-        {SECTIONS.map((s) => (
-          <button key={s} type="button" className="chip" aria-pressed={section === s} onClick={() => setSection(s)}>
-            {t(`inspiration.section.${s}` as MessageKey)}
-          </button>
-        ))}
-      </div>
+      {style.only ? null : (
+        <div className="flex gap-2 px-5" role="group" aria-label={t('inspiration.filterSection')}>
+          {SECTIONS.map((s) => (
+            <button key={s} type="button" className="chip" aria-pressed={section === s} onClick={() => setSection(s)}>
+              {t(`inspiration.section.${s}` as MessageKey)}
+            </button>
+          ))}
+        </div>
+      )}
       {images.length + own.length === 0 ? (
         <div className="mx-5 mt-4" data-testid="no-photos">
           <FallbackCover region={style.region} alt={t(style.title)} className="aspect-[3/4] w-1/2 rounded-xl object-cover" />
@@ -88,7 +91,8 @@ function StyleView() {
           </a>
         </p>
       ) : null}
-      <ShopTheLook style={style} section={lookSection} onSection={setSection} />
+      <ShopTheLook style={style} section={lookSection} onSection={style.only ? undefined : setSection} />
+      {style.tips ? <StyleTips tips={style.tips} /> : null}
       <MyInspirationPanel styleId={style.id} section={lookSection} />
       <MoreInspiration style={style} section={section} />
       <PinterestPanel style={style} section={section} />

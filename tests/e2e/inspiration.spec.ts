@@ -69,7 +69,7 @@ test('credits list every photo with licence and source', async ({ page }) => {
   await page.goto('/inspiration/');
   await page.getByTestId('credits-link').click();
   const items = page.getByTestId('credits-list').getByRole('listitem');
-  await expect(items).toHaveCount(252);
+  await expect(items).toHaveCount(262);
   await expect(items.first()).toContainText('Pexels License');
   await expect(items.first().getByRole('link', { name: '原图页面' })).toHaveAttribute('href', /^https:\/\/www\.pexels\.com\/photo\//);
 });
@@ -149,6 +149,7 @@ test('a trending style says where the idea is from and links to Xiaohongshu and 
   page.on('request', (r) => {
     if (!r.url().startsWith('http://localhost') && /^https?:/.test(r.url())) outside.push(r.url());
   });
+  await start(page); // the first-visit notice would cover the buttons
   await page.goto('/inspiration/style/?id=city-boy&s=men');
   await expect(page.getByTestId('trend-source').getByRole('link')).toHaveAttribute('href', 'https://popeyemagazine.jp/');
   await expect(page.getByTestId('xhs-search')).toHaveAttribute('href', /xiaohongshu\.com|xhsdiscover/);
@@ -157,4 +158,19 @@ test('a trending style says where the idea is from and links to Xiaohongshu and 
   await page.getByRole('button', { name: '女装', exact: true }).first().click();
   await expect(magazines.first()).toHaveText('Vogue Taiwan');
   expect(outside).toEqual([]);
+});
+
+test('shaved-head styles: menswear only, with tips and pieces to buy', async ({ page }) => {
+  await start(page);
+  await page.goto('/inspiration/');
+  await page.getByRole('button', { name: '女装', exact: true }).click();
+  await expect(page.getByRole('button', { name: '光头型男' })).toHaveCount(0);
+  await page.getByRole('button', { name: '男装', exact: true }).click();
+  await page.getByRole('button', { name: '光头型男' }).click();
+  await expect(page.getByTestId('region-shaved').getByRole('listitem')).toHaveCount(3);
+  await page.getByTestId('style-bald-smart').getByRole('link').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('光头 · 西装');
+  await expect(page.getByRole('button', { name: '女装', exact: true })).toHaveCount(0);
+  await expect(page.getByTestId('look-piece')).toHaveCount(6);
+  await expect(page.getByTestId('style-tips').getByRole('listitem')).toHaveCount(5);
 });

@@ -15,7 +15,8 @@ import { callAi, type AiConfig, type AiError, type AiImage } from './providers';
 
 export const FITS = ['slim', 'regular', 'relaxed', 'oversized'] as const;
 export const COLOURS = Object.keys(COLOUR_WORDS);
-export const STYLE_IDS = STYLES.map((s) => s.id);
+/** Styles the AI may choose from; shaved-head styles are left out, so it never has to judge anyone's hair. */
+export const STYLE_IDS = STYLES.filter((s) => !s.only).map((s) => s.id);
 const NEUTRALS = ['black', 'white', 'grey', 'navy', 'beige', 'khaki'];
 
 export interface ImageLook {

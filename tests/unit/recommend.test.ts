@@ -64,6 +64,13 @@ describe('checking AI looks', () => {
     }
   });
 
+  it('shaved head: rules use it on the phone; the AI is offered those styles only when hair is shared', () => {
+    const hair = { length: ['shaved'] };
+    expect(ruleRecommendations({ ...base, hair })[0]!.styleId).toBe('bald-smart');
+    expect(recommendPrompt({ ...base, hair })).not.toMatch(/bald|shaved/);
+    expect(recommendPrompt({ ...base, hair, includeBodyHair: true })).toContain('bald-smart');
+  });
+
   it('no preference: women and men take turns; traditional comes first for a wedding when the profile asks for it', () => {
     const any = ruleRecommendations({ ...base, section: 'any' });
     expect(any.map((l) => l.section)).toEqual(['women', 'men', 'women']);
