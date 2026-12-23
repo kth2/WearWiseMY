@@ -149,6 +149,7 @@ test('a trending style says where the idea is from and links to Xiaohongshu and 
   page.on('request', (r) => {
     if (!r.url().startsWith('http://localhost') && /^https?:/.test(r.url())) outside.push(r.url());
   });
+  await start(page); // the first-visit notice would cover the buttons
   await page.goto('/inspiration/style/?id=city-boy&s=men');
   await expect(page.getByTestId('trend-source').getByRole('link')).toHaveAttribute('href', 'https://popeyemagazine.jp/');
   await expect(page.getByTestId('xhs-search')).toHaveAttribute('href', /xiaohongshu\.com|xhsdiscover/);
