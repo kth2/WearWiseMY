@@ -17,15 +17,15 @@ async function allLoaded(page: Page, selector: string) {
     .toBe(true);
 }
 
-test('home strip shows five real photos that open their style', async ({ page }) => {
+test('home strip shows real photos that open their style', async ({ page }) => {
   await start(page);
   const imgs = page.getByTestId('inspiration-strip').locator('img');
-  await expect(imgs).toHaveCount(5);
+  await expect(imgs).toHaveCount(6);
   for (const src of await imgs.evaluateAll((els) => els.map((e) => e.getAttribute('src') ?? ''))) expect(src).toMatch(/\/inspiration\/.+\.webp$/);
   await allLoaded(page, '[data-testid="inspiration-strip"] img');
   await page.getByTestId('inspiration-strip').getByRole('link').first().click();
-  await expect(page).toHaveURL(/\/inspiration\/style\/\?id=jp-minimal$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('日系极简');
+  await expect(page).toHaveURL(/\/inspiration\/style\/\?id=cool-blue$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('清爽海蓝');
 });
 
 test('after choosing menswear, every photo on the home screen shows menswear', async ({ page }) => {
@@ -35,7 +35,7 @@ test('after choosing menswear, every photo on the home screen shows menswear', a
   await page.getByTestId('section-choice').getByRole('button', { name: '男装' }).click();
   await expect(page.getByTestId('look-choice')).toBeVisible();
   await page.getByRole('link', { name: '先逛逛' }).click();
-  await expect(page.getByTestId('inspiration-strip').locator('img')).toHaveCount(5);
+  await expect(page.getByTestId('inspiration-strip').locator('img')).toHaveCount(6);
   for (let i = 0; i < 12; i++) {
     const srcs = await page.locator('main img[src*="/inspiration/"]').evaluateAll((els) => els.map((e) => e.getAttribute('src') ?? ''));
     expect(srcs.length).toBeGreaterThanOrEqual(5);
@@ -51,7 +51,7 @@ test('inspiration page groups styles by region and filters', async ({ page }) =>
   await start(page);
   await page.goto('/inspiration/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('穿搭灵感');
-  for (const r of ['jp', 'kr', 'cntw', 'sea', 'general']) await expect(page.getByTestId(`region-${r}`)).toBeVisible();
+  for (const r of ['trend', 'jp', 'kr', 'cntw', 'sea', 'general']) await expect(page.getByTestId(`region-${r}`)).toBeVisible();
   await page.getByRole('button', { name: '韩国', exact: true }).click();
   await expect(page.getByTestId('region-kr')).toBeVisible();
   await expect(page.getByTestId('region-jp')).toHaveCount(0);
@@ -69,7 +69,7 @@ test('credits list every photo with licence and source', async ({ page }) => {
   await page.goto('/inspiration/');
   await page.getByTestId('credits-link').click();
   const items = page.getByTestId('credits-list').getByRole('listitem');
-  await expect(items).toHaveCount(154);
+  await expect(items).toHaveCount(252);
   await expect(items.first()).toContainText('Pexels License');
   await expect(items.first().getByRole('link', { name: '原图页面' })).toHaveAttribute('href', /^https:\/\/www\.pexels\.com\/photo\//);
 });
@@ -142,4 +142,19 @@ test('home photos still show offline after the first visit', async ({ page, cont
   await allLoaded(page, '[data-testid="inspiration-strip"] img');
   await expect(page.locator('[data-testid="inspiration-strip"] img[data-fallback="true"]')).toHaveCount(0);
   await context.setOffline(false);
+});
+
+test('a trending style says where the idea is from and links to Xiaohongshu and magazines, without loading them', async ({ page }) => {
+  const outside: string[] = [];
+  page.on('request', (r) => {
+    if (!r.url().startsWith('http://localhost') && /^https?:/.test(r.url())) outside.push(r.url());
+  });
+  await page.goto('/inspiration/style/?id=city-boy&s=men');
+  await expect(page.getByTestId('trend-source').getByRole('link')).toHaveAttribute('href', 'https://popeyemagazine.jp/');
+  await expect(page.getByTestId('xhs-search')).toHaveAttribute('href', /xiaohongshu\.com|xhsdiscover/);
+  const magazines = page.getByTestId('magazines').getByRole('link');
+  await expect(magazines).toHaveText(['GQ Taiwan', "Men's Folio", 'Hypebeast', 'POPEYE']);
+  await page.getByRole('button', { name: '女装', exact: true }).first().click();
+  await expect(magazines.first()).toHaveText('Vogue Taiwan');
+  expect(outside).toEqual([]);
 });

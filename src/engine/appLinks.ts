@@ -1,5 +1,6 @@
 /**
  * Open a shop's own phone app instead of its website where we know how.
+ * (Xiaohongshu style searches work the same way.)
  * Shopee and Lazada already do this by themselves (their links are app links). Taobao's and
  * Pinduoduo's search pages are not, so on a phone we build the app's own address, with the
  * website as the fallback when the app is not installed.
@@ -16,7 +17,7 @@ export function detectPlatform(ua: string, maxTouchPoints = 0): Platform {
 }
 
 interface AppRule {
-  app: 'taobao' | 'pinduoduo';
+  app: 'taobao' | 'pinduoduo' | 'xiaohongshu';
   host: string;
   param: string;
   scheme: string;
@@ -35,6 +36,15 @@ export const APP_RULES: AppRule[] = [
     scheme: 'pinduoduo',
     androidPackage: 'com.xunmeng.pinduoduo',
     path: (q) => `com.xunmeng.pinduoduo/search_result.html?search_key=${q}`,
+  },
+  {
+    // The website shows search results only after signing in, so the app is the useful way in.
+    app: 'xiaohongshu',
+    host: 'www.xiaohongshu.com',
+    param: 'keyword',
+    scheme: 'xhsdiscover',
+    androidPackage: 'com.xingin.xhs',
+    path: (q) => `search/result?keyword=${q}`,
   },
 ];
 

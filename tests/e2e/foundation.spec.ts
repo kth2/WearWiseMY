@@ -17,7 +17,7 @@ test.use({ locale: 'zh-CN' });
 test('first launch shows the privacy notice, then guest mode works', async ({ page }) => {
   await startAsGuest(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天要去哪？');
-  await expect(page.getByTestId('inspiration-strip').locator('img')).toHaveCount(5);
+  await expect(page.getByTestId('inspiration-strip').locator('img')).toHaveCount(6);
   // Notice stays dismissed after reload.
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天要去哪？');

@@ -17,18 +17,22 @@ async function start(page: Page, section?: '男装' | '女装') {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天要去哪？');
 }
 
-test('men filter never shows women photos; styles without one show the fallback', async ({ page }) => {
+test('men filter never shows women photos, on the list or inside a style', async ({ page }) => {
+  const registry = JSON.parse(readFileSync('src/data/inspirationRegistry.json', 'utf8')) as { file: string; shownAs: string }[];
+  const expectMenswear = async (selector: string) => {
+    const srcs = await page.locator(selector).evaluateAll((els) => els.map((e) => e.getAttribute('src') ?? ''));
+    expect(srcs.length).toBeGreaterThan(0);
+    for (const src of srcs) expect(['men', 'mixed'], src).toContain(registry.find((r) => src.endsWith(r.file))?.shownAs);
+  };
   await start(page);
   await page.goto('/inspiration/');
   await page.getByRole('button', { name: '男装', exact: true }).click();
-  const harajuku = page.getByTestId('style-harajuku');
-  await expect(harajuku.locator('img')).toHaveAttribute('data-fallback', 'none');
-  await expect(harajuku).toContainText('暂无这一类照片');
-  await expect(page.getByTestId('style-tokyo-street').locator('img')).toHaveAttribute('src', /tokyo-street-(33116128|5905734)\.webp$/);
+  await expect(page.getByTestId('style-harajuku').getByRole('link')).toHaveAttribute('href', /s=men/);
+  await expectMenswear('[data-testid^="style-"] img');
   await page.getByTestId('style-harajuku').getByRole('link').click();
   await expect(page).toHaveURL(/id=harajuku&s=men/);
-  await expect(page.getByTestId('no-photos')).toBeVisible();
-  await expect(page.getByTestId('style-photos').locator('img')).toHaveCount(0);
+  await expect(page.getByTestId('style-photos').locator('img').first()).toBeVisible();
+  await expectMenswear('[data-testid="style-photos"] img');
 });
 
 test('My inspiration: add a picture to a style, then remove it', async ({ page }) => {

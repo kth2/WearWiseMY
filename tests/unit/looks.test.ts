@@ -54,7 +54,7 @@ describe("today's look", () => {
   it('follows the profile styles in order, without repeats', () => {
     expect(lookCandidates(['japanese'])).toEqual(PROFILE_STYLE_LOOKS.japanese);
     const both = lookCandidates(['minimal', 'japanese']);
-    expect(both.slice(0, 3)).toEqual(PROFILE_STYLE_LOOKS.minimal);
+    expect(both.slice(0, PROFILE_STYLE_LOOKS.minimal!.length)).toEqual(PROFILE_STYLE_LOOKS.minimal);
     expect(new Set(both).size).toBe(both.length);
     expect(lookCandidates([])).toEqual(DEFAULT_LOOKS);
   });
