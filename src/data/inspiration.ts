@@ -9,7 +9,7 @@ import registry from './inspirationRegistry.json';
  * The library is only for showing styles; it is never used as AI training data.
  */
 
-export type Region = 'trend' | 'jp' | 'kr' | 'cntw' | 'sea' | 'general';
+export type Region = 'trend' | 'shaved' | 'jp' | 'kr' | 'cntw' | 'sea' | 'general';
 /** What the source page title says (woman, man, couple…). The app never guesses this from the photo. */
 export type ShownAs = 'women' | 'men' | 'mixed' | 'unspecified';
 
@@ -42,16 +42,30 @@ export interface InspirationStyle {
   xhsQuery: string;
   /** For the "trending now" styles: where the idea comes from. The page is only linked, nothing is copied from it. */
   trend?: { source: MessageKey; url: string };
+  /** A style shown for one side only; the women's / men's switch is hidden and the other view leaves it out. */
+  only?: 'men';
+  /** Short dressing tips, with the articles they come from. */
+  tips?: { title: MessageKey; items: MessageKey[]; sources: { name: string; url: string }[] };
 }
+
+const SHAVED_TIPS = {
+  title: 'shavedTips.title',
+  items: ['shavedTips.collar', 'shavedTips.colour', 'shavedTips.glasses', 'shavedTips.beard', 'shavedTips.hat'],
+  sources: [
+    { name: 'MR PORTER', url: 'https://www.mrporter.com/en-au/journal/grooming/style-out-baldness-hair-loss-close-shave-guide-1178782' },
+    { name: 'The Fashionisto', url: 'https://www.thefashionisto.com/story/how-to-look-good-bald/' },
+  ],
+} satisfies InspirationStyle['tips'];
 
 const PINTEREST_2026 = { source: 'inspiration.trend.pinterest', url: 'https://www.harpersbazaar.com.sg/fashion/news-trends/pinterest-predicts-2026-trends' } as const;
 const STREET_2026 = { source: 'inspiration.trend.bazaar', url: 'https://www.harpersbazaar.com.sg/fashion/street-style/spring-summer-2026-street-style-trends' } as const;
 const SUMMER_2026 = { source: 'inspiration.trend.smzdm', url: 'https://post.smzdm.com/p/a5r7nwkk/' } as const;
 
-export const REGIONS: Region[] = ['trend', 'jp', 'kr', 'cntw', 'sea', 'general'];
+export const REGIONS: Region[] = ['trend', 'shaved', 'jp', 'kr', 'cntw', 'sea', 'general'];
 
 export const REGION_LABEL: Record<Region, MessageKey> = {
   trend: 'inspiration.region.trend',
+  shaved: 'inspiration.region.shaved',
   jp: 'inspiration.region.jp',
   kr: 'inspiration.region.kr',
   cntw: 'inspiration.region.cntw',
@@ -61,6 +75,7 @@ export const REGION_LABEL: Record<Region, MessageKey> = {
 
 export const FALLBACK_IMAGE: Record<Region, string> = {
   trend: '/fallback/general.svg',
+  shaved: '/fallback/general.svg',
   jp: '/fallback/jp.svg',
   kr: '/fallback/kr.svg',
   cntw: '/fallback/cntw.svg',
@@ -79,6 +94,10 @@ export const STYLES: InspirationStyle[] = [
   { id: 'power-suit', region: 'trend', title: 'inspiration.style.powerSuit', pinterestQuery: '80s oversized suit outfit', xhsQuery: '廓形西装穿搭', trend: PINTEREST_2026 },
   { id: 'vintage-denim', region: 'trend', title: 'inspiration.style.vintageDenim', pinterestQuery: 'vintage double denim outfit', xhsQuery: '复古牛仔穿搭', trend: STREET_2026 },
   { id: 'resort', region: 'trend', title: 'inspiration.style.resort', pinterestQuery: 'beach resort linen outfit', xhsQuery: '海边度假穿搭', trend: STREET_2026 },
+  // Shaved head, menswear only (asked for by the user). Photos are chosen by what the source page says or shows.
+  { id: 'bald-casual', region: 'shaved', title: 'inspiration.style.baldCasual', pinterestQuery: 'bald asian man casual outfit', xhsQuery: '光头穿搭', only: 'men', tips: SHAVED_TIPS },
+  { id: 'bald-smart', region: 'shaved', title: 'inspiration.style.baldSmart', pinterestQuery: 'bald asian man suit', xhsQuery: '光头西装穿搭', only: 'men', tips: SHAVED_TIPS },
+  { id: 'bald-minimal', region: 'shaved', title: 'inspiration.style.baldMinimal', pinterestQuery: 'bald asian man minimalist outfit', xhsQuery: '光头黑白穿搭', only: 'men', tips: SHAVED_TIPS },
   { id: 'tokyo-street', region: 'jp', title: 'inspiration.style.tokyoStreet', pinterestQuery: 'tokyo street fashion outfit', xhsQuery: '东京街头穿搭' },
   { id: 'harajuku', region: 'jp', title: 'inspiration.style.harajuku', pinterestQuery: 'harajuku fashion outfit', xhsQuery: '原宿风穿搭' },
   { id: 'jp-minimal', region: 'jp', title: 'inspiration.style.jpMinimal', pinterestQuery: 'japanese minimalist outfit', xhsQuery: '日系极简穿搭' },
@@ -122,6 +141,11 @@ export type Section = 'all' | 'women' | 'men';
  */
 export function imagesFor(styleId: string, section: Section = 'all'): InspirationImage[] {
   return IMAGES.filter((img) => img.style === styleId && (section === 'all' || img.shownAs === section || img.shownAs === 'mixed'));
+}
+
+/** The styles of a group in the chosen view. */
+export function stylesFor(region: Region, section: Section = 'all'): InspirationStyle[] {
+  return STYLES.filter((s) => s.region === region && (!s.only || section === 'all' || section === s.only));
 }
 
 /** Which side to show by default: the profile's choice, or everything when it is 'any'. */

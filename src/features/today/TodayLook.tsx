@@ -6,7 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useI18n } from '@/i18n/I18nProvider';
 import { translate, type MessageKey } from '@/i18n';
 import { GarmentPhoto } from '@/components/GarmentPhoto';
-import { LOOKS, dayNumber, lookSide, looksForToday, sideForLook } from '@/data/looks';
+import { LOOKS, dayNumber, lookSide, looksForToday, sideForLook, stylesWithHair } from '@/data/looks';
 import { coverFor, styleById } from '@/data/inspiration';
 import type { OccasionId } from '@/data/profileOptions';
 import { getDb } from '@/db/schema';
@@ -29,7 +29,7 @@ export function TodayLook({ occasion }: { occasion: OccasionId }) {
   if (!prefs || !profile) return <div className="mx-5 mt-4 aspect-[4/5] rounded-3xl bg-soft" aria-hidden="true" />;
 
   const today = new Date();
-  const candidates = looksForToday(occasion, prefs.styles, lookSide(profile.section), today);
+  const candidates = looksForToday(occasion, stylesWithHair(prefs.styles, profile.section, profile.hair), lookSide(profile.section), today);
   const styleId = candidates[shift % candidates.length]!;
   const style = styleById(styleId)!;
   const side = sideForLook(profile.section, styleId, dayNumber(today) + shift);

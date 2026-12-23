@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CATALOG_IDS } from '@/data/catalog';
-import { LOOKS, lookSide, looksForOccasion, sideForLook, type LookPiece } from '@/data/looks';
+import { LOOKS, SHAVED_LOOKS, isShavedMenswear, lookSide, looksForOccasion, sideForLook, stylesWithHair, type LookPiece } from '@/data/looks';
 import type { OccasionId } from '@/data/profileOptions';
 import { UNSURE } from '@/data/profileOptions';
 import type { Profile } from '@/db/types';
@@ -63,12 +63,15 @@ export function profileFacts(i: RecommendInput): Record<string, unknown> {
   return facts;
 }
 
+/** The shaved-head looks are offered only when the user chose to send their own hair choices. */
+const styleIds = (i: RecommendInput) => (i.includeBodyHair && isShavedMenswear(i.section, i.hair) ? [...SHAVED_LOOKS, ...STYLE_IDS] : STYLE_IDS);
+
 export function recommendPrompt(i: RecommendInput): string {
   return [
     'Suggest 3 different complete outfits for this person in Malaysia (hot, humid, often air-conditioned indoors).',
     'Use their own choices below; body and hair are what they chose to describe, never judge them. Prefer Asian (Japanese, Korean, Chinese, Southeast Asian) everyday styles.',
     `Person: ${JSON.stringify(profileFacts(i))}`,
-    `style must be one of: ${STYLE_IDS.join(', ')}.`,
+    `style must be one of: ${styleIds(i).join(', ')}.`,
     'section: "women" or "men" (follow the person\'s clothes choice; if "either", pick).',
     `Each outfit has 3 to 5 pieces. catalog must be one of: ${CATALOG_IDS.join(', ')}. colour one of: ${COLOURS.join(', ')}. fit one of: ${FITS.join(', ')}.`,
     'Never use colours in avoidColours. title: at most 12 words. why: one or two short sentences on why it suits their choices, occasion and the weather.',
@@ -99,7 +102,7 @@ export function toRecommendations(json: unknown, i: RecommendInput): Recommendat
   const side = lookSide(i.section);
   const out: Recommendation[] = [];
   for (const l of r.data.looks) {
-    if (!STYLE_IDS.includes(l.style)) continue;
+    if (!styleIds(i).includes(l.style)) continue;
     const section = side ?? l.section;
     const { pieces } = cleanPieces(l.pieces, l.style, section, disliked);
     if (pieces.length < 2) continue;
@@ -113,7 +116,8 @@ export function toRecommendations(json: unknown, i: RecommendInput): Recommendat
 export function ruleRecommendations(i: RecommendInput): Recommendation[] {
   const disliked = Object.entries(i.colours).filter(([, v]) => v === 'dislike').map(([c]) => c);
   const side = lookSide(i.section);
-  const ordered = [...looksForOccasion(i.occasion, i.styles, side), ...looksForOccasion('daily', i.styles, side)].filter((s, n, a) => a.indexOf(s) === n && LOOKS[s]);
+  const styles = stylesWithHair(i.styles, i.section, i.hair);
+  const ordered = [...looksForOccasion(i.occasion, styles, side), ...looksForOccasion('daily', styles, side)].filter((s, n, a) => a.indexOf(s) === n && LOOKS[s]);
   return ordered.slice(0, 3).map((styleId, n) => {
     const section = sideForLook(i.section, styleId, n);
     return { styleId, section, pieces: lookPieces(styleId, section, disliked) };

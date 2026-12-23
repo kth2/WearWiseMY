@@ -3,7 +3,7 @@ import { CATALOG, COLOUR_WORDS, FABRICS } from '@/data/catalog';
 import { STYLES as PROFILE_STYLES } from '@/data/profileOptions';
 import { FITS } from '@/data/profileOptions';
 import { STYLES } from '@/data/inspiration';
-import { DEFAULT_LOOKS, LOOKS, PROFILE_STYLE_LOOKS, lookCandidates, looksForToday } from '@/data/looks';
+import { DEFAULT_LOOKS, LOOKS, PROFILE_STYLE_LOOKS, SHAVED_LOOKS, lookCandidates, looksForToday, stylesWithHair } from '@/data/looks';
 import { RETAILERS, retailersFor } from '@/engine/search';
 import { pieceLinks, pieceQuery, pieceSpec } from '@/engine/lookShopping';
 import { ITEM_META } from '@/data/wardrobe';
@@ -13,11 +13,12 @@ import en from '@/i18n/en.json';
 const retailer = (id: string) => RETAILERS.find((r) => r.id === id)!;
 
 describe('looks data', () => {
-  it('has a women and a men look for every inspiration style', () => {
+  it('has a women and a men look for every inspiration style (men only where the style is menswear only)', () => {
     for (const s of STYLES) {
       const look = LOOKS[s.id];
       expect(look, s.id).toBeDefined();
-      expect(look!.women.length, s.id).toBeGreaterThanOrEqual(3);
+      if (s.only) expect(look!.women, s.id).toEqual([]);
+      else expect(look!.women.length, s.id).toBeGreaterThanOrEqual(3);
       expect(look!.men.length, s.id).toBeGreaterThanOrEqual(3);
       expect(look!.shops.length, s.id).toBeGreaterThanOrEqual(2);
     }
@@ -74,6 +75,26 @@ describe("today's look", () => {
       expect(work[0]).toBe('kr-office');
       expect(work).toContain('business');
     }
+  });
+});
+
+describe('shaved head, chosen in the profile', () => {
+  const shaved = { length: ['shaved'] };
+
+  it('adds its looks for menswear, before the usual ones and without dropping any', () => {
+    const styles = stylesWithHair(['minimal'], 'menswear', shaved);
+    expect(lookCandidates(styles)).toEqual([...SHAVED_LOOKS, ...PROFILE_STYLE_LOOKS.minimal!]);
+    expect(lookCandidates(stylesWithHair([], 'menswear', shaved))).toEqual([...SHAVED_LOOKS, ...DEFAULT_LOOKS]);
+    const work = looksForToday('work', styles, 'men', new Date(2026, 11, 23));
+    expect(['bald-smart', 'bald-minimal']).toContain(work[0]);
+    expect(work).toContain('business');
+  });
+
+  it('changes nothing for other hair, no answer, or other clothes', () => {
+    expect(stylesWithHair(['minimal'], 'menswear', { length: ['short'] })).toEqual(['minimal']);
+    expect(stylesWithHair(['minimal'], 'menswear', undefined)).toEqual(['minimal']);
+    expect(stylesWithHair(['minimal'], 'womenswear', shaved)).toEqual(['minimal']);
+    expect(stylesWithHair(['minimal'], 'any', shaved)).toEqual(['minimal']);
   });
 });
 

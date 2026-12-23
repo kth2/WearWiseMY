@@ -18,6 +18,7 @@ export interface LookPiece {
 }
 
 export interface Look {
+  /** Empty for a menswear-only style (`only` in inspiration.ts). */
   women: LookPiece[];
   men: LookPiece[];
   /** Retailer ids from retailers.json, best first. */
@@ -92,6 +93,23 @@ export const LOOKS: Record<string, Look> = {
     men: ps('oxfordShirt:white:relaxed:linen', 'shorts:beige:regular:linen', 'sandals:brown:regular:leather', 'cap:beige:regular:cotton'),
     shops: ['cottonon', 'uniqlo', 'hm', 'padini', 'shopee'],
     marketWords: { zh: '海边度假', en: 'beach resort' },
+  },
+  // Shaved head (menswear only)
+  'bald-casual': {
+    women: [],
+    men: ps('polo:black:regular:cotton', 'lightJacket:blue:regular:denim', 'jeans:blue:regular:denim', 'whiteSneakers:white:regular:canvas', 'glasses:black:regular:leather'),
+    shops: ['uniqlo', 'levis', 'padini', 'cottonon', 'shopee'],
+  },
+  'bald-smart': {
+    women: [],
+    men: ps('blazer:black:regular:polyester', 'oxfordShirt:white:regular:cotton', 'trousers:black:regular:polyester', 'belt:black:regular:leather', 'dressShoes:black:regular:leather', 'glasses:grey:regular:leather'),
+    shops: ['uniqlo', 'padini', 'zara', 'hm', 'shopee'],
+  },
+  'bald-minimal': {
+    women: [],
+    men: ps('oxfordShirt:black:relaxed:linen', 'wideTrousers:white:relaxed:linen', 'loafers:brown:regular:leather', 'watch:black:regular:leather'),
+    shops: ['uniqlo', 'zara', 'hm', 'cottonon', 'shopee'],
+    marketWords: { zh: '极简', en: 'minimalist' },
   },
   // Japan
   'tokyo-street': {
@@ -267,8 +285,28 @@ export const PROFILE_STYLE_LOOKS: Record<string, string[]> = {
 /** Used when the user hasn't picked any style: Asian-first, with a hot-weather look. */
 export const DEFAULT_LOOKS = ['jp-casual', 'kr-minimal', 'my-everyday', 'cn-contemporary', 'tropical-casual', 'sea-smart-casual', 'cool-blue', 'softfit'];
 
+/** Added to the user's styles when they chose menswear and "光头" themselves in their profile; it only adds looks. */
+const SHAVED = 'shavedHead';
+export const SHAVED_LOOKS = ['bald-casual', 'bald-minimal', 'bald-smart'];
+const SHAVED_OCCASIONS: Partial<Record<OccasionId, string[]>> = {
+  work: ['bald-smart', 'bald-minimal'],
+  interview: ['bald-smart'],
+  wedding: ['bald-smart'],
+  dining: ['bald-minimal', 'bald-smart'],
+};
+
+export function isShavedMenswear(section: ProfileSection | undefined, hair: Record<string, string[]> | undefined): boolean {
+  return section === 'menswear' && !!hair?.length?.includes('shaved');
+}
+
+/** The profile's styles, plus the shaved-head looks when they apply. */
+export function stylesWithHair(profileStyles: string[], section: ProfileSection | undefined, hair: Record<string, string[]> | undefined): string[] {
+  return isShavedMenswear(section, hair) ? [SHAVED, ...profileStyles] : profileStyles;
+}
+
 /** Today's suggested styles: the user's picks in order of importance, each expanded to its looks, without repeats. */
 export function lookCandidates(profileStyles: string[]): string[] {
+  if (profileStyles.includes(SHAVED)) return [...SHAVED_LOOKS, ...lookCandidates(profileStyles.filter((s) => s !== SHAVED))];
   const out: string[] = [];
   for (const s of profileStyles) for (const id of PROFILE_STYLE_LOOKS[s] ?? []) if (!out.includes(id)) out.push(id);
   return out.length ? out : DEFAULT_LOOKS;
@@ -296,7 +334,8 @@ const hasPhoto = (styleId: string, side: LookSide) => imagesFor(styleId, side).l
  */
 export function looksForOccasion(occasion: OccasionId, profileStyles: string[], side: LookSide | null): string[] {
   const mine = lookCandidates(profileStyles);
-  const fit = OCCASION_LOOKS[occasion];
+  const usual = OCCASION_LOOKS[occasion];
+  const fit = usual && profileStyles.includes(SHAVED) ? [...(SHAVED_OCCASIONS[occasion] ?? []), ...usual] : usual;
   const ordered = fit ? [...fit.filter((s) => mine.includes(s)), ...fit.filter((s) => !mine.includes(s))] : mine;
   return side ? [...ordered.filter((s) => hasPhoto(s, side)), ...ordered.filter((s) => !hasPhoto(s, side))] : ordered;
 }

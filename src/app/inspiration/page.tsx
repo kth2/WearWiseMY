@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { MessageKey } from '@/i18n';
-import { HERO, REGIONS, REGION_LABEL, STYLES, coverFor, imageById, imagesFor, sectionFromProfile, type Region, type Section } from '@/data/inspiration';
+import { HERO, REGIONS, REGION_LABEL, coverFor, imageById, imagesFor, sectionFromProfile, stylesFor, type Region, type Section } from '@/data/inspiration';
 import { MyInspirationPanel } from '@/features/inspiration/MyInspirationPanel';
 import { SavedPins } from '@/features/inspiration/SavedPins';
 import { FallbackCover, InspoImage } from '@/features/inspiration/InspoImage';
@@ -17,7 +17,9 @@ export default function InspirationPage() {
   const [picked, setSection] = useState<Section | null>(null);
   const section = picked ?? sectionFromProfile(profile?.section);
   const hero = imageById(HERO[section]);
-  const regions = region === 'all' ? REGIONS : [region];
+  // A group with nothing for the chosen view (menswear-only styles under 女装) is left out.
+  const shownRegions = REGIONS.filter((r) => stylesFor(r, section).length > 0);
+  const regions = region !== 'all' && shownRegions.includes(region) ? [region] : shownRegions;
 
   // The panel is drawn after the page loads, so the browser cannot jump to it by itself.
   useEffect(() => {
@@ -41,10 +43,10 @@ export default function InspirationPage() {
       <SavedPins />
 
       <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label={t('inspiration.filterRegion')}>
-        <button type="button" className="chip" aria-pressed={region === 'all'} onClick={() => setRegion('all')}>
+        <button type="button" className="chip" aria-pressed={regions.length > 1} onClick={() => setRegion('all')}>
           {t('inspiration.region.all')}
         </button>
-        {REGIONS.map((r) => (
+        {shownRegions.map((r) => (
           <button key={r} type="button" className="chip" aria-pressed={region === r} onClick={() => setRegion(r)}>
             {t(REGION_LABEL[r])}
           </button>
@@ -66,7 +68,7 @@ export default function InspirationPage() {
             </h2>
           </div>
           <ul className="mt-3 grid grid-cols-2 gap-3 px-5">
-            {STYLES.filter((s) => s.region === r).map((style) => {
+            {stylesFor(r, section).map((style) => {
               const count = imagesFor(style.id, section).length;
               const cover = coverFor(style.id, section);
               const href = section === 'all' ? `/inspiration/style/?id=${style.id}` : `/inspiration/style/?id=${style.id}&s=${section}`;
