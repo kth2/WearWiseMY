@@ -1,11 +1,12 @@
 {
-  "_note": "Search URL formats. {q} is replaced with the URL-encoded keywords. checked: 'opened' = opened and showed results for the query; 'blockedForBots' = the site blocks automated checks, so it still has to be opened once on a phone. only = the kinds of clothes the shop sells (left out: everything); words = its own word for a kind, because these shops need short searches. The five shops with only were opened on 2026-12-22.",
+  "_note": "Search URL formats. {q} is replaced with the URL-encoded keywords. checked: 'opened' = opened and showed results for the query; 'blockedForBots' = the site blocks automated checks, so it still has to be opened once on a phone. only = the kinds of clothes the shop sells (left out: everything); words = its own word for a kind, because these shops need short searches. group = where the shop is listed: clothes, sport (sports and shoe shops) or market (online marketplaces). noColour = leave the colour out, because the range is small or the search ignores it. sectionParam = added to the link for men or women, instead of a word. kindPages = the shop has a page for this kind, so the link opens that instead of a search. JD Sports, Sports Direct, Bata, ALDO and Crocs were opened on 2026-12-22; Brands Outlet (sold on padini.com), Decathlon, Cotton On, ZARA, Giordano, Oxwhite, Levi's and Kapten Batik on 2026-12-23.",
   "checkedOn": "2026-12-19",
   "retailers": [
     {
       "id": "shopee",
       "name": "Shopee",
       "lang": "en",
+      "group": "market",
       "searchUrl": "https://shopee.com.my/search?keyword={q}",
       "checked": "blockedForBots"
     },
@@ -13,6 +14,7 @@
       "id": "lazada",
       "name": "Lazada",
       "lang": "en",
+      "group": "market",
       "searchUrl": "https://www.lazada.com.my/catalog/?q={q}",
       "checked": "blockedForBots"
     },
@@ -20,6 +22,7 @@
       "id": "taobao",
       "name": "淘宝 Taobao",
       "lang": "zh",
+      "group": "market",
       "searchUrl": "https://s.taobao.com/search?q={q}",
       "checked": "opened"
     },
@@ -27,6 +30,7 @@
       "id": "pinduoduo",
       "name": "拼多多 Pinduoduo",
       "lang": "zh",
+      "group": "market",
       "searchUrl": "https://mobile.yangkeduo.com/search_result.html?search_key={q}",
       "checked": "notChecked"
     },
@@ -34,6 +38,7 @@
       "id": "temu",
       "name": "Temu",
       "lang": "en",
+      "group": "market",
       "searchUrl": "https://www.temu.com/my/search_result.html?search_key={q}",
       "checked": "blockedForBots"
     },
@@ -41,6 +46,7 @@
       "id": "uniqlo",
       "name": "UNIQLO",
       "lang": "en",
+      "group": "clothes",
       "searchUrl": "https://www.uniqlo.com/my/en/search?q={q}",
       "checked": "blockedForBots",
       "categoryPages": {
@@ -60,6 +66,7 @@
       "id": "padini",
       "name": "Padini",
       "lang": "en",
+      "group": "clothes",
       "searchUrl": "https://www.padini.com/catalogsearch/result/?q={q}",
       "checked": "opened",
       "categoryPages": {
@@ -81,16 +88,271 @@
       }
     },
     {
+      "id": "brandsoutlet",
+      "name": "Brands Outlet",
+      "lang": "en",
+      "group": "clothes",
+      "searchUrl": "https://www.padini.com/catalogsearch/result/?q={q}",
+      "checked": "opened",
+      "only": [
+        "tshirt",
+        "graphicTee",
+        "oxfordShirt",
+        "polo",
+        "lightJacket",
+        "blazer",
+        "hoodie",
+        "chino",
+        "trousers",
+        "wideTrousers",
+        "jeans",
+        "shorts",
+        "joggers",
+        "blouse",
+        "cardigan",
+        "midiSkirt",
+        "maxiSkirt",
+        "maxiDress"
+      ],
+      "kindPages": {
+        "menswear": {
+          "tshirt": "https://www.padini.com/brands/brands-outlet/shopby/men-round_neck-relax_fit.html",
+          "graphicTee": "https://www.padini.com/brands/brands-outlet/shopby/men-short_sleeve_logo_tee.html",
+          "oxfordShirt": "https://www.padini.com/brands/brands-outlet/shopby/men-long_sleeve_shirt.html",
+          "polo": "https://www.padini.com/brands/brands-outlet/shopby/men-top_polo_shirt-polo_tee.html",
+          "lightJacket": "https://www.padini.com/brands/brands-outlet/shopby/men-jacket.html",
+          "blazer": "https://www.padini.com/brands/brands-outlet/shopby/men-blazer_slim.html",
+          "hoodie": "https://www.padini.com/brands/brands-outlet/shopby/men-hoodies_long_sleeve-hoodies_short_sleeve.html",
+          "chino": "https://www.padini.com/brands/brands-outlet/shopby/men-comfort_slim_long-straight_fit_long_pants.html",
+          "trousers": "https://www.padini.com/brands/brands-outlet/shopby/men-slim_fit_pants-smart_pants.html",
+          "wideTrousers": "https://www.padini.com/brands/brands-outlet/shopby/men-baggy_fit_long_pants-straight_fit_long_pants.html",
+          "jeans": "https://www.padini.com/brands/brands-outlet/shopby/men-skinny_fit-jeans_carpenter.html",
+          "shorts": "https://www.padini.com/brands/brands-outlet/shopby/men-straight_fit_short_pants.html",
+          "joggers": "https://www.padini.com/brands/brands-outlet/shopby/men-knit_long_pants-jogger_long.html"
+        },
+        "womenswear": {
+          "tshirt": "https://www.padini.com/brands/brands-outlet/shopby/ladies-short_sleeve_tee-short_sleeve_basic_tee-tee.html",
+          "graphicTee": "https://www.padini.com/brands/brands-outlet/shopby/ladies-short_sleeve_tee.html",
+          "blouse": "https://www.padini.com/brands/brands-outlet/shopby/ladies-long_sleeve_blouse-short_sleeve_blouse.html",
+          "oxfordShirt": "https://www.padini.com/brands/brands-outlet/shopby/ladies-long_sleeve_shirt.html",
+          "polo": "https://www.padini.com/brands/brands-outlet/shopby/ladies-polo_tee.html",
+          "lightJacket": "https://www.padini.com/brands/brands-outlet/shopby/ladies-jacket.html",
+          "cardigan": "https://www.padini.com/brands/brands-outlet/shopby/ladies-long_sleeve_cardigan-short_sleeve_cardigan.html",
+          "trousers": "https://www.padini.com/brands/brands-outlet/shopby/ladies-long_pants-straight_pants.html",
+          "wideTrousers": "https://www.padini.com/brands/brands-outlet/shopby/ladies-wide_leg_pants.html",
+          "jeans": "https://www.padini.com/brands/brands-outlet/shopby/ladies-jeans_wide_leg-long_jeans-baggy_jeans.html",
+          "shorts": "https://www.padini.com/brands/brands-outlet/shopby/ladies-short_pants.html",
+          "joggers": "https://www.padini.com/brands/brands-outlet/shopby/ladies-knit_long_pants-jogger_long.html",
+          "midiSkirt": "https://www.padini.com/brands/brands-outlet/shopby/ladies-long_skirt.html",
+          "maxiSkirt": "https://www.padini.com/brands/brands-outlet/shopby/ladies-long_skirt.html",
+          "maxiDress": "https://www.padini.com/brands/brands-outlet/shopby/ladies-long_dress.html"
+        }
+      },
+      "categoryPages": {
+        "menswear": {
+          "tops": "https://www.padini.com/brands/brands-outlet/shopby/men.html",
+          "bottoms": "https://www.padini.com/brands/brands-outlet/shopby/men.html",
+          "shirts": "https://www.padini.com/brands/brands-outlet/shopby/men.html"
+        },
+        "womenswear": {
+          "tops": "https://www.padini.com/brands/brands-outlet/shopby/ladies.html",
+          "bottoms": "https://www.padini.com/brands/brands-outlet/shopby/ladies.html",
+          "shirts": "https://www.padini.com/brands/brands-outlet/shopby/ladies.html"
+        }
+      }
+    },
+    {
       "id": "hm",
       "name": "H&M",
       "lang": "en",
+      "group": "clothes",
       "searchUrl": "https://www2.hm.com/en_my/search-results.html?q={q}",
       "checked": "blockedForBots"
+    },
+    {
+      "id": "cottonon",
+      "name": "Cotton On",
+      "lang": "en",
+      "group": "clothes",
+      "searchUrl": "https://cottonon.com/MY/search/?q={q}",
+      "checked": "opened",
+      "noColour": true,
+      "only": [
+        "tshirt",
+        "graphicTee",
+        "polo",
+        "oxfordShirt",
+        "blouse",
+        "lightJacket",
+        "cardigan",
+        "hoodie",
+        "jeans",
+        "shorts",
+        "joggers",
+        "wideTrousers",
+        "midiSkirt",
+        "maxiSkirt",
+        "maxiDress",
+        "toteBag",
+        "cap"
+      ],
+      "words": {
+        "tshirt": "t-shirt",
+        "oxfordShirt": "shirt",
+        "lightJacket": "jacket",
+        "cardigan": "cardigan",
+        "jeans": "jeans",
+        "shorts": "shorts",
+        "wideTrousers": "wide leg pants",
+        "cap": "cap"
+      }
+    },
+    {
+      "id": "zara",
+      "name": "ZARA",
+      "lang": "en",
+      "group": "clothes",
+      "searchUrl": "https://www.zara.com/my/en/search?searchTerm={q}",
+      "checked": "opened",
+      "sectionParam": {
+        "menswear": "&section=MAN",
+        "womenswear": "&section=WOMAN"
+      },
+      "only": [
+        "tshirt",
+        "graphicTee",
+        "polo",
+        "oxfordShirt",
+        "blouse",
+        "overshirt",
+        "lightJacket",
+        "cardigan",
+        "blazer",
+        "hoodie",
+        "chino",
+        "trousers",
+        "wideTrousers",
+        "jeans",
+        "shorts",
+        "joggers",
+        "midiSkirt",
+        "maxiSkirt",
+        "shirtDress",
+        "maxiDress",
+        "loafers",
+        "dressShoes",
+        "flats",
+        "lowHeels",
+        "sandals",
+        "belt",
+        "toteBag"
+      ],
+      "words": {
+        "tshirt": "t-shirt",
+        "oxfordShirt": "shirt",
+        "overshirt": "overshirt",
+        "lightJacket": "jacket",
+        "cardigan": "cardigan",
+        "chino": "chino",
+        "trousers": "trousers",
+        "jeans": "jeans",
+        "shorts": "shorts",
+        "wideTrousers": "wide leg trousers",
+        "dressShoes": "leather shoes",
+        "lowHeels": "heels",
+        "flats": "flats"
+      }
+    },
+    {
+      "id": "giordano",
+      "name": "Giordano",
+      "lang": "en",
+      "group": "clothes",
+      "searchUrl": "https://www.giordano.com.my/search?q={q}",
+      "checked": "opened",
+      "only": [
+        "tshirt",
+        "graphicTee",
+        "polo",
+        "oxfordShirt",
+        "lightJacket",
+        "cardigan",
+        "chino",
+        "trousers",
+        "wideTrousers",
+        "jeans",
+        "shorts",
+        "joggers"
+      ],
+      "words": {
+        "tshirt": "t-shirt",
+        "oxfordShirt": "oxford shirt",
+        "lightJacket": "jacket",
+        "cardigan": "cardigan",
+        "chino": "chino",
+        "trousers": "pants",
+        "jeans": "jeans",
+        "shorts": "shorts",
+        "wideTrousers": "wide leg pants"
+      }
+    },
+    {
+      "id": "oxwhite",
+      "name": "Oxwhite",
+      "lang": "en",
+      "group": "clothes",
+      "searchUrl": "https://www.oxwhite.com/search?q={q}",
+      "checked": "opened",
+      "noColour": true,
+      "only": [
+        "tshirt",
+        "polo",
+        "oxfordShirt",
+        "shorts",
+        "joggers",
+        "wideTrousers"
+      ],
+      "words": {
+        "tshirt": "crew neck tee",
+        "oxfordShirt": "oxford shirt",
+        "shorts": "shorts",
+        "wideTrousers": "wide leg pants",
+        "polo": "polo tee",
+        "joggers": "jogger"
+      }
+    },
+    {
+      "id": "levis",
+      "name": "Levi's",
+      "lang": "en",
+      "group": "clothes",
+      "searchUrl": "https://www.levi.com.my/search?q={q}",
+      "checked": "opened",
+      "noColour": true,
+      "only": [
+        "jeans"
+      ],
+      "words": {
+        "jeans": "jeans"
+      }
+    },
+    {
+      "id": "kaptenbatik",
+      "name": "Kapten Batik",
+      "lang": "en",
+      "group": "clothes",
+      "searchUrl": "https://www.kaptenbatik.com.my/search?q={q}",
+      "checked": "opened",
+      "only": [
+        "batikShirt"
+      ],
+      "words": {}
     },
     {
       "id": "jdsports",
       "name": "JD Sports",
       "lang": "en",
+      "group": "sport",
       "searchUrl": "https://www.jdsports.my/search?q={q}",
       "checked": "opened",
       "only": [
@@ -119,6 +381,7 @@
       "id": "sportsdirect",
       "name": "Sports Direct",
       "lang": "en",
+      "group": "sport",
       "searchUrl": "https://www.sportsdirect.com.my/search?q={q}",
       "checked": "opened",
       "only": [
@@ -144,9 +407,36 @@
       }
     },
     {
+      "id": "decathlon",
+      "name": "Decathlon",
+      "lang": "en",
+      "group": "sport",
+      "searchUrl": "https://www.decathlon.my/search?query={q}",
+      "checked": "opened",
+      "only": [
+        "sportShoes",
+        "sandals",
+        "tshirt",
+        "polo",
+        "hoodie",
+        "joggers",
+        "shorts",
+        "lightJacket",
+        "cap",
+        "backpack"
+      ],
+      "words": {
+        "tshirt": "t-shirt",
+        "lightJacket": "jacket",
+        "shorts": "shorts",
+        "cap": "cap"
+      }
+    },
+    {
       "id": "bata",
       "name": "Bata",
       "lang": "en",
+      "group": "sport",
       "searchUrl": "https://www.bata.com/my/search?q={q}",
       "checked": "opened",
       "only": [
@@ -169,6 +459,7 @@
       "id": "aldo",
       "name": "ALDO",
       "lang": "en",
+      "group": "sport",
       "searchUrl": "https://www.aldoshoes.com.my/search?q={q}",
       "checked": "opened",
       "only": [
@@ -190,6 +481,7 @@
       "id": "crocs",
       "name": "Crocs",
       "lang": "en",
+      "group": "sport",
       "searchUrl": "https://www.crocs.com.my/search?q={q}",
       "checked": "opened",
       "only": [
@@ -217,6 +509,12 @@
     "Padini Concept Store",
     "Brands Outlet",
     "H&M",
+    "Cotton On",
+    "ZARA",
+    "Giordano",
+    "F.O.S",
+    "MUJI",
+    "Decathlon",
     "JD Sports",
     "Sports Direct",
     "Bata"

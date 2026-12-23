@@ -96,7 +96,7 @@ describe('shop links for a piece', () => {
     const links = pieceLinks(tee, 'men', look);
     const ids = links.map((l) => l.retailer.id);
     expect(ids.slice(0, look.shops.length)).toEqual(look.shops);
-    expect([...ids].sort()).toEqual(retailersFor('tshirt').map((r) => r.id).sort());
+    expect([...ids].sort()).toEqual(retailersFor('tshirt', 'menswear').map((r) => r.id).sort());
     expect(ids).toContain('jdsports');
     expect(ids).not.toContain('bata');
     expect(links[0]!.url).toBe('https://www.uniqlo.com/my/en/search?q=men%20relaxed%20fit%20plain%20crew%20neck%20t-shirt%20black');

@@ -7,12 +7,12 @@ import { garmentPhoto, sideFromSection } from '@/data/garments';
 import { useI18n } from '@/i18n/I18nProvider';
 import { translate, type MessageKey } from '@/i18n';
 import { labelKey } from '@/features/profile/labels';
-import { RETAILERS, categoryPage, keywords, nextTier, retailersFor, searchUrl, shortQuery, type Retailer, type Tier } from '@/engine/search';
+import { RETAILERS, categoryPage, keywords, nextTier, retailersFor, shopUrl, shortQuery, type Retailer, type Tier } from '@/engine/search';
 import { formatSizeHint, specText } from '@/engine/shoppingSpec';
 import { catalogEntry, type CatalogId } from '@/data/catalog';
 import type { KeywordOverride, Section } from '@/db/types';
 import { kindName } from '@/features/wardrobe/names';
-import { ShopLink } from './ShopLink';
+import { ShopGroups } from './ShopGroups';
 import { addSearchFeedback, addToShoppingList, setKeywordOverride } from './repo';
 import type { ChecklistRow } from './useChecklist';
 
@@ -40,7 +40,7 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
     zh: override?.zh ?? keywords(src, section, 'zh', tier),
     en: override?.en ?? keywords(src, section, 'en', tier),
   };
-  const shops = retailersFor(catalog);
+  const shops = retailersFor(catalog, section);
   // Words the user typed are used everywhere; otherwise small shops get their own short search.
   const queryFor = (r: Retailer) => (r.lang === 'zh' ? kw.zh : r.only && !override?.en ? shortQuery(r, catalog, tier === 'loose' ? undefined : colours[0], section) : kw.en);
   const sizeKind = catalogEntry(catalog).sizeKind;
@@ -109,20 +109,12 @@ export function ItemCard({ row, section, override, inList, feedback }: Props) {
       {open ? (
         <div className="mt-3 border-t border-line pt-3">
           {row.colourReplaced ? <p className="mb-2 text-xs text-muted">{t('shop.colourReplaced')}</p> : null}
-          <div className="grid grid-cols-2 gap-2">
-            {shops.map((r) => (
-              <ShopLink
-                key={r.id}
-                href={searchUrl(r, queryFor(r))}
-                onOpen={() => setLastRetailer(r.id)}
-                className="flex min-h-11 items-center justify-between gap-1 rounded-xl bg-soft px-3 text-sm font-semibold text-accent"
-                testId={`link-${r.id}`}
-              >
-                <span>{r.name}</span>
-                <span aria-hidden="true">↗</span>
-              </ShopLink>
-            ))}
-          </div>
+          <ShopGroups
+            catalog={catalog}
+            links={shops.map((r) => ({ retailer: r, url: shopUrl(r, catalog, section, queryFor(r)) }))}
+            testId="link"
+            onOpen={setLastRetailer}
+          />
           <div className="mt-1 flex flex-wrap gap-x-4">
             {shops.map((r) => {
               const url = categoryPage(r, catalog, section);

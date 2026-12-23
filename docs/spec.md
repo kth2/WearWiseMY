@@ -34,7 +34,7 @@
 - 模板格式 `src/data/templates/*.json`（zod 校验），3 份草稿：男装 35–54 日常+上班、女装 25–44 日常+上班、不限 18–34 日常+运动。模板不写价格。
 - 清单引擎 `src/engine/checklist.ts`：按服装区、年龄段、场合选模板；去掉不喜欢的颜色并用中性色补上；版型用你的偏好；衣橱里已有的标“我已经有，不用买”。
 - 尺码建议 `src/engine/sizing.ts`：身体尺寸 + `src/data/ease.json` 宽松量（初始值，待 1D 校准）；缺资料显示“数据不足”。
-- 搜索 `src/engine/search.ts` + `src/data/retailers.json`：三档关键词（精准 / 一般 / 宽松）、放宽搜索、可改关键词、“结果不对”反馈（存本机）、UNIQLO / Padini 品类页备用。
+- 搜索 `src/engine/search.ts` + `src/data/retailers.json`：三档关键词（精准 / 一般 / 宽松）、放宽搜索、可改关键词、“结果不对”反馈（存本机）、UNIQLO / Padini 品类页备用。店铺分成服装店、运动店和鞋店、网购平台三组；每家店用 `only` 标明卖哪些款式，Brands Outlet 直接打开 padini.com 上对应的男女款式页（`kindPages`）。
 - 复制购物规格：品类、颜色、版型、面料、该品类需要的尺码、预算、中英文关键词；不含出生日期。
 - 购物清单：优先级排序、目标价、标记已买（实际价格、平台），已买的自动加入“我的衣橱”。
 - 附近实体店：Google Maps / Waze 的 “near me” 搜索。

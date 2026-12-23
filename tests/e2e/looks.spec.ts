@@ -20,6 +20,8 @@ test("today's look links straight to the shops", async ({ page }) => {
   // Every shop is reachable from here, for each piece.
   const shops = page.getByTestId('today-shops');
   for (const id of ['uniqlo', 'shopee', 'lazada', 'taobao', 'pinduoduo', 'temu', 'padini', 'hm']) await expect(shops.getByTestId(`look-link-${id}`)).toBeVisible();
+  await expect(shops.getByTestId('shops-clothes')).toContainText('服装店');
+  await expect(shops.getByTestId('shops-market')).toContainText('网购平台');
   await card.getByTestId('today-piece').nth(1).click();
   await expect(card.getByTestId('today-piece').nth(1)).toHaveAttribute('aria-pressed', 'true');
   await shops.getByTestId('look-add').click();
@@ -42,6 +44,8 @@ test('shop the Japanese look at UNIQLO and add a piece to the list', async ({ pa
   await expect(uniqlo).toHaveAttribute('href', 'https://www.uniqlo.com/my/en/search?q=men%20relaxed%20fit%20plain%20crew%20neck%20t-shirt%20black');
   await expect(uniqlo).toHaveAttribute('target', '_blank');
   await expect(piece.getByTestId('look-link-shopee')).toHaveAttribute('href', /japanese%20style/);
+  await expect(piece.getByTestId('look-link-brandsoutlet')).toHaveAttribute('href', 'https://www.padini.com/brands/brands-outlet/shopby/men-round_neck-relax_fit.html');
+  await expect(piece.getByTestId('look-link-decathlon')).toHaveAttribute('href', 'https://www.decathlon.my/search?query=men%20t-shirt%20black');
   await piece.getByTestId('look-add').click();
   await expect(piece.getByTestId('in-list')).toBeVisible();
   await shop.getByRole('link', { name: '打开购物清单' }).click();
