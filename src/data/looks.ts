@@ -38,6 +38,61 @@ const KR = { zh: '韩系', en: 'korean style' };
 const CN = { zh: '新中式', en: 'chinese style' };
 
 export const LOOKS: Record<string, Look> = {
+  // Trending now
+  'cool-blue': {
+    women: ps('oxfordShirt:lightBlue:oversized:cotton', 'midiSkirt:white:regular:cotton', 'flats:white:regular:leather', 'toteBag:white:regular:canvas'),
+    men: ps('oxfordShirt:lightBlue:relaxed:cotton', 'tshirt:white:regular:cotton', 'chino:beige:regular:stretchCotton', 'whiteSneakers:white:regular:canvas'),
+    shops: ['uniqlo', 'padini', 'cottonon', 'shopee', 'taobao'],
+    marketWords: { zh: '盐系 海蓝', en: 'light blue' },
+  },
+  softfit: {
+    women: ps('blouse:beige:relaxed:linen', 'midiSkirt:beige:relaxed:cotton', 'flats:beige:regular:leather', 'toteBag:beige:regular:canvas'),
+    men: ps('oxfordShirt:beige:relaxed:linen', 'wideTrousers:beige:relaxed:linen', 'tshirt:white:relaxed:cotton', 'loafers:brown:regular:leather'),
+    shops: ['uniqlo', 'padini', 'hm', 'taobao', 'shopee'],
+    marketWords: { zh: '垂感 简约', en: 'soft drape minimal' },
+  },
+  'city-boy': {
+    women: ps('oxfordShirt:lightBlue:oversized:cotton', 'shorts:khaki:relaxed:cotton', 'whiteSneakers:white:regular:canvas', 'cap:navy:regular:cotton'),
+    men: ps('overshirt:olive:oversized:cotton', 'tshirt:white:relaxed:cotton', 'wideTrousers:beige:relaxed:cotton', 'cap:navy:regular:cotton', 'whiteSneakers:white:regular:canvas'),
+    shops: ['uniqlo', 'cottonon', 'taobao', 'shopee', 'pinduoduo'],
+    marketWords: { zh: 'cityboy 日系', en: 'city boy' },
+  },
+  'quiet-luxury': {
+    women: ps('blouse:white:regular:linen', 'trousers:beige:relaxed:linen', 'loafers:brown:regular:leather', 'belt:brown:regular:leather', 'toteBag:brown:regular:leather'),
+    men: ps('polo:white:regular:cotton', 'trousers:beige:regular:linen', 'loafers:brown:regular:leather', 'belt:brown:regular:leather', 'watch:brown:regular:leather'),
+    shops: ['uniqlo', 'padini', 'zara', 'hm', 'shopee'],
+    marketWords: { zh: '老钱风', en: 'old money' },
+  },
+  'poet-core': {
+    women: ps('blouse:white:relaxed:cotton', 'maxiSkirt:black:relaxed:polyester', 'loafers:black:regular:leather', 'glasses:black:regular:leather'),
+    men: ps('oxfordShirt:white:relaxed:cotton', 'cardigan:beige:relaxed:cotton', 'trousers:brown:relaxed:cotton', 'glasses:black:regular:leather', 'loafers:brown:regular:leather'),
+    shops: ['uniqlo', 'hm', 'taobao', 'shopee'],
+    marketWords: { zh: '复古 学院', en: 'vintage academia' },
+  },
+  outdoor: {
+    women: ps('lightJacket:green:relaxed:quickDry', 'joggers:beige:relaxed:quickDry', 'sportShoes:grey:regular:canvas', 'backpack:blue:regular:polyester', 'cap:black:regular:cotton'),
+    men: ps('lightJacket:khaki:relaxed:quickDry', 'tshirt:black:regular:quickDry', 'joggers:khaki:relaxed:quickDry', 'sportShoes:grey:regular:canvas', 'cap:black:regular:cotton'),
+    shops: ['decathlon', 'uniqlo', 'jdsports', 'shopee', 'taobao'],
+    marketWords: { zh: '山系 户外', en: 'outdoor gorpcore' },
+  },
+  'power-suit': {
+    women: ps('blazer:grey:oversized:polyester', 'tshirt:white:regular:cotton', 'wideTrousers:grey:relaxed:polyester', 'loafers:black:regular:leather', 'earrings:yellow:regular:leather'),
+    men: ps('blazer:brown:oversized:polyester', 'tshirt:white:regular:cotton', 'wideTrousers:brown:relaxed:polyester', 'dressShoes:black:regular:leather'),
+    shops: ['zara', 'hm', 'taobao', 'shopee', 'uniqlo'],
+    marketWords: { zh: '廓形 复古', en: 'oversized vintage' },
+  },
+  'vintage-denim': {
+    women: ps('lightJacket:lightBlue:relaxed:denim', 'tshirt:white:regular:cotton', 'jeans:blue:relaxed:denim', 'whiteSneakers:white:regular:canvas'),
+    men: ps('lightJacket:blue:relaxed:denim', 'tshirt:white:regular:cotton', 'jeans:blue:relaxed:denim', 'whiteSneakers:white:regular:canvas'),
+    shops: ['levis', 'cottonon', 'uniqlo', 'hm', 'shopee'],
+    marketWords: { zh: '复古 水洗', en: 'vintage wash' },
+  },
+  resort: {
+    women: ps('maxiDress:white:relaxed:linen', 'sandals:brown:regular:leather', 'toteBag:beige:regular:canvas', 'earrings:white:regular:leather'),
+    men: ps('oxfordShirt:white:relaxed:linen', 'shorts:beige:regular:linen', 'sandals:brown:regular:leather', 'cap:beige:regular:cotton'),
+    shops: ['cottonon', 'uniqlo', 'hm', 'padini', 'shopee'],
+    marketWords: { zh: '海边度假', en: 'beach resort' },
+  },
   // Japan
   'tokyo-street': {
     women: ps('graphicTee:black:oversized:cotton', 'maxiSkirt:black:relaxed:polyester', 'whiteSneakers:white:regular:canvas', 'toteBag:black:regular:canvas'),
@@ -199,18 +254,18 @@ export const LOOKS: Record<string, Look> = {
 
 /** Which inspiration styles fit each style the user picked in their profile (1B). */
 export const PROFILE_STYLE_LOOKS: Record<string, string[]> = {
-  casual: ['casual', 'jp-casual', 'kr-casual', 'tropical-casual'],
-  smartCasual: ['kr-smart-casual', 'sea-smart-casual', 'sg-urban'],
-  minimal: ['jp-minimal', 'kr-minimal', 'minimalist'],
-  japanese: ['jp-casual', 'jp-minimal', 'tokyo-street', 'jp-office', 'harajuku', 'jp-avant-garde'],
+  casual: ['casual', 'jp-casual', 'kr-casual', 'tropical-casual', 'cool-blue', 'vintage-denim', 'resort', 'outdoor'],
+  smartCasual: ['kr-smart-casual', 'sea-smart-casual', 'sg-urban', 'quiet-luxury', 'poet-core'],
+  minimal: ['jp-minimal', 'kr-minimal', 'minimalist', 'softfit'],
+  japanese: ['jp-casual', 'jp-minimal', 'tokyo-street', 'jp-office', 'harajuku', 'jp-avant-garde', 'city-boy'],
   korean: ['kr-casual', 'kr-minimal', 'kr-smart-casual', 'kr-office', 'kr-street'],
-  office: ['jp-office', 'kr-office', 'business', 'sea-smart-casual'],
-  formal: ['formal', 'elegant', 'cn-elegant'],
+  office: ['jp-office', 'kr-office', 'business', 'sea-smart-casual', 'softfit', 'poet-core'],
+  formal: ['formal', 'elegant', 'cn-elegant', 'power-suit'],
   traditional: ['cn-heritage', 'id-contemporary', 'modest', 'cn-elegant'],
 };
 
 /** Used when the user hasn't picked any style: Asian-first, with a hot-weather look. */
-export const DEFAULT_LOOKS = ['jp-casual', 'kr-minimal', 'my-everyday', 'cn-contemporary', 'tropical-casual', 'sea-smart-casual'];
+export const DEFAULT_LOOKS = ['jp-casual', 'kr-minimal', 'my-everyday', 'cn-contemporary', 'tropical-casual', 'sea-smart-casual', 'cool-blue', 'softfit'];
 
 /** Today's suggested styles: the user's picks in order of importance, each expanded to its looks, without repeats. */
 export function lookCandidates(profileStyles: string[]): string[] {
@@ -225,8 +280,8 @@ export const OCCASION_LOOKS: Partial<Record<OccasionId, string[]>> = {
   interview: ['business', 'kr-office', 'jp-office'],
   wedding: ['elegant', 'formal', 'cn-elegant'],
   festive: ['cn-heritage', 'modest', 'id-contemporary', 'elegant'],
-  dining: ['kr-smart-casual', 'elegant', 'sea-smart-casual'],
-  sport: ['sporty', 'kr-street', 'cn-street'],
+  dining: ['kr-smart-casual', 'elegant', 'sea-smart-casual', 'quiet-luxury'],
+  sport: ['sporty', 'outdoor', 'kr-street', 'cn-street'],
 };
 
 export type LookSide = 'women' | 'men';

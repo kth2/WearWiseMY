@@ -2,9 +2,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import Dexie from 'dexie';
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { LOOKS } from '@/data/looks';
 import { WearWiseDB, setDbForTests } from '@/db/schema';
 import { STYLES as PROFILE_STYLES } from '@/data/profileOptions';
-import { HERO, HOME_COVERS, IMAGES, REGIONS, SECTION_PHOTOS, STYLES, STYLE_PHOTOS, homeSlots, imageById, imagesFor, pinterestSearchUrl, styleById } from '@/data/inspiration';
+import { HERO, HOME_COVERS, IMAGES, MAGAZINES, REGIONS, SECTION_PHOTOS, STYLES, STYLE_PHOTOS, homeSlots, imageById, imagesFor, magazinesFor, pinterestSearchUrl, styleById, xhsSearchUrl } from '@/data/inspiration';
 import { addPinterestLink, linksForStyle, parsePinterestUrl, removePinterestLink } from '@/features/inspiration/pinterest';
 import { EXPORT_TABLES } from '@/features/data/backup';
 import zh from '@/i18n/zh.json';
@@ -54,7 +55,7 @@ describe('image asset registry', () => {
 });
 
 describe('styles', () => {
-  it('covers the five groups with the requested styles, each with photos', () => {
+  it('covers every group with the requested styles, each with photos', () => {
     for (const r of REGIONS) expect(STYLES.filter((s) => s.region === r).length, r).toBeGreaterThanOrEqual(4);
     for (const s of STYLES) expect(imagesFor(s.id).length, s.id).toBeGreaterThanOrEqual(1);
     for (const img of IMAGES) expect(styleById(img.style)?.region, img.id).toBe(img.region);
@@ -76,9 +77,9 @@ describe('styles', () => {
     }
   });
 
-  it('almost every style has photos for both women and men', () => {
+  it('every style has photos for both women and men', () => {
     const missing = STYLES.flatMap((s) => (['women', 'men'] as const).filter((x) => imagesFor(s.id, x).length === 0).map((x) => `${s.id}:${x}`));
-    expect(missing.length).toBeLessThanOrEqual(3);
+    expect(missing).toEqual([]);
   });
 
   it('has a title in both languages for every style', () => {
@@ -92,7 +93,7 @@ describe('styles', () => {
     for (const section of ['all', 'women', 'men'] as const) {
       const slots = homeSlots(section);
       expect(slots).toHaveLength(HOME_COVERS[section].length);
-      expect(new Set(slots.map((s) => s.style.region)).size).toBe(5);
+      expect(new Set(slots.map((s) => s.style.region)).size).toBe(REGIONS.length);
       for (const s of slots) expect(s.image.style).toBe(s.style.id);
     }
     expect(homeSlots('all').some((s) => s.image.shownAs === 'men')).toBe(true);
@@ -112,6 +113,29 @@ describe('styles', () => {
   it('builds a Pinterest search link without an API', () => {
     const url = pinterestSearchUrl(styleById('kr-office')!, 'men');
     expect(url).toBe('https://www.pinterest.com/search/pins/?q=men%20korean%20office%20outfit');
+  });
+
+  it('builds a Xiaohongshu search link in Chinese for every style', () => {
+    for (const s of STYLES) expect(s.xhsQuery, s.id).toMatch(/穿搭$/);
+    expect(xhsSearchUrl(styleById('city-boy')!, 'men')).toBe(`https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent('cityboy穿搭 男')}`);
+  });
+
+  it('trending styles come first, say where the idea is from, and have pieces to shop', () => {
+    expect(REGIONS[0]).toBe('trend');
+    for (const s of STYLES) expect(Boolean(s.trend), s.id).toBe(s.region === 'trend');
+    for (const s of STYLES.filter((x) => x.trend)) {
+      expect(s.trend!.url, s.id).toMatch(/^https:\/\//);
+      expect(LOOKS[s.id], s.id).toBeTruthy();
+    }
+  });
+
+  it('links magazines for each side, without mixing them', () => {
+    for (const m of MAGAZINES) expect(m.url).toMatch(/^https:\/\//);
+    for (const side of ['women', 'men'] as const) {
+      expect(magazinesFor(side).length).toBeGreaterThanOrEqual(3);
+      expect(magazinesFor(side).every((m) => m.side === side)).toBe(true);
+    }
+    expect(magazinesFor('all')).toEqual(MAGAZINES);
   });
 });
 

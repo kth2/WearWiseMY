@@ -64,11 +64,11 @@ describe('checking AI looks', () => {
     }
   });
 
-  it('no preference: women and men take turns, and a look with no photo for the side is not chosen first', () => {
+  it('no preference: women and men take turns; traditional comes first for a wedding when the profile asks for it', () => {
     const any = ruleRecommendations({ ...base, section: 'any' });
     expect(any.map((l) => l.section)).toEqual(['women', 'men', 'women']);
     const wedding = ruleRecommendations({ ...base, occasion: 'wedding', styles: ['traditional'] });
-    expect(wedding[0]!.styleId).toBe('elegant');
+    expect(wedding[0]!.styleId).toBe('cn-elegant');
   });
 
   it('uses rules without AI or when the answer fails the check', async () => {

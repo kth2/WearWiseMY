@@ -10,6 +10,7 @@ import type { MessageKey } from '@/i18n';
 import { imagesFor, sectionFromProfile, styleById, type Section } from '@/data/inspiration';
 import { sideForLook } from '@/data/looks';
 import { FallbackCover, InspoImage } from '@/features/inspiration/InspoImage';
+import { MoreInspiration } from '@/features/inspiration/MoreInspiration';
 import { PinterestPanel } from '@/features/inspiration/PinterestPanel';
 import { ShopTheLook } from '@/features/inspiration/ShopTheLook';
 import { myInspirationFor } from '@/features/inspiration/myInspiration';
@@ -79,8 +80,17 @@ function StyleView() {
           </li>
         ))}
       </ul>
+      {style.trend ? (
+        <p className="mx-5 mt-3 text-sm text-muted" data-testid="trend-source">
+          {t('inspiration.trend.from')}{' '}
+          <a href={style.trend.url} target="_blank" rel="noopener noreferrer" className="text-accent">
+            {t(style.trend.source)} ↗
+          </a>
+        </p>
+      ) : null}
       <ShopTheLook style={style} section={lookSection} onSection={setSection} />
       <MyInspirationPanel styleId={style.id} section={lookSection} />
+      <MoreInspiration style={style} section={section} />
       <PinterestPanel style={style} section={section} />
       <p className="mx-5 mt-4 mb-6 text-xs text-muted">
         <Link href="/inspiration/credits/" className="text-accent">

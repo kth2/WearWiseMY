@@ -37,4 +37,12 @@ describe('app links', () => {
     );
     expect(appLink(pdd, 'ios').tryApp).toBe('pinduoduo://com.xunmeng.pinduoduo/search_result.html?search_key=%E5%A5%B3%20T%E6%81%A4');
   });
+
+  it('Xiaohongshu style search opens the Xiaohongshu app', () => {
+    const xhs = 'https://www.xiaohongshu.com/search_result?keyword=cityboy%E7%A9%BF%E6%90%AD%20%E7%94%B7';
+    expect(appLink(xhs, 'android').href).toBe(
+      `intent://search/result?keyword=cityboy%E7%A9%BF%E6%90%AD%20%E7%94%B7#Intent;scheme=xhsdiscover;package=com.xingin.xhs;S.browser_fallback_url=${encodeURIComponent(xhs)};end`,
+    );
+    expect(appLink(xhs, 'ios')).toEqual({ href: xhs, tryApp: 'xhsdiscover://search/result?keyword=cityboy%E7%A9%BF%E6%90%AD%20%E7%94%B7', app: 'xiaohongshu' });
+  });
 });
