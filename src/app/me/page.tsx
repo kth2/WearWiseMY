@@ -70,7 +70,7 @@ export default function MePage() {
                 const photo = STYLE_PHOTOS[s]?.[side];
                 return photo ? (
                   <li key={s} className="w-24 shrink-0">
-                    <InspoImage image={imageById(photo)} alt="" className="aspect-[3/4] w-full rounded-xl bg-soft object-cover" />
+                    <InspoImage image={imageById(photo)} alt="" small className="aspect-[3/4] w-full rounded-xl bg-soft object-cover" />
                     <span className="mt-1 block text-xs text-ink">{t(labelKey('style', s))}</span>
                   </li>
                 ) : null;
@@ -115,7 +115,7 @@ export default function MePage() {
       <div className="px-5">
         <Segmented name="language" legend={t('me.language')} value={lang} options={LANGS.map((o) => ({ value: o.value, label: t(o.label) }))} onChange={(v) => void setLanguage(v)} />
         <Segmented name="units" legend={t('me.units')} value={units} options={UNITS.map((o) => ({ value: o.value, label: t(o.label) }))} onChange={(v) => void setUnits(v)} />
-        <p className="mt-8 text-xs text-muted">{t('me.version')} 0.2.0</p>
+        <p className="mt-8 text-xs text-muted">{t('me.version')} 0.3.0</p>
       </div>
     </main>
   );

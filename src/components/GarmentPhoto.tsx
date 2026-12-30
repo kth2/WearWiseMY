@@ -18,6 +18,7 @@ export function GarmentPhoto({
   ownUrl,
   alt = '',
   swatch = true,
+  onOwnFailed,
   className = 'h-16 w-16',
 }: {
   catalog: string;
@@ -27,22 +28,29 @@ export function GarmentPhoto({
   /** Empty when the name stands next to the picture. */
   alt?: string;
   swatch?: boolean;
+  /** The user's own photo is in a format this browser can't show; the example stands in for it. */
+  onOwnFailed?: () => void;
   className?: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string>();
   const match = garmentPhoto(catalog, colour, side);
   const hex = colour ? COLOUR_HEX[colour as ColourId] : undefined;
-  const src = ownUrl ?? (match && !failed ? garmentSrc(match.image) : undefined);
+  const own = ownUrl && failed !== ownUrl ? ownUrl : undefined;
+  const example = match ? garmentSrc(match.image) : undefined;
+  const src = own ?? (example !== failed ? example : undefined);
   return (
-    <span className={`relative block shrink-0 overflow-hidden rounded-xl bg-soft ${className}`} data-photo={ownUrl ? 'own' : src ? 'example' : 'none'}>
+    <span className={`relative block shrink-0 overflow-hidden rounded-xl bg-soft ${className}`} data-photo={own ? 'own' : src ? 'example' : 'none'}>
       {src ? (
         <img
           src={src}
           alt={alt}
           loading="lazy"
           decoding="async"
-          onError={() => setFailed(true)}
-          className={`h-full w-full object-cover ${!ownUrl && match && !match.colourMatches ? 'grayscale' : ''}`}
+          onError={() => {
+            setFailed(src);
+            if (own) onOwnFailed?.();
+          }}
+          className={`h-full w-full object-cover ${!own && match && !match.colourMatches ? 'grayscale' : ''}`}
         />
       ) : (
         <span role={alt ? 'img' : undefined} aria-label={alt || undefined} className="flex h-full w-full items-center justify-center text-accent">
@@ -51,7 +59,7 @@ export function GarmentPhoto({
           </svg>
         </span>
       )}
-      {swatch && hex && !ownUrl ? (
+      {swatch && hex && !own ? (
         <span aria-hidden="true" className="absolute right-1 bottom-1 h-4 w-4 rounded-full border-2 border-white shadow-sm" style={{ background: hex }} />
       ) : null}
     </span>

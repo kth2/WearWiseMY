@@ -22,7 +22,7 @@ test('men filter never shows women photos, on the list or inside a style', async
   const expectMenswear = async (selector: string) => {
     const srcs = await page.locator(selector).evaluateAll((els) => els.map((e) => e.getAttribute('src') ?? ''));
     expect(srcs.length).toBeGreaterThan(0);
-    for (const src of srcs) expect(['men', 'mixed'], src).toContain(registry.find((r) => src.endsWith(r.file))?.shownAs);
+    for (const src of srcs) expect(['men', 'mixed'], src).toContain(registry.find((r) => src.endsWith(path.basename(r.file)))?.shownAs);
   };
   await start(page);
   await page.goto('/inspiration/');

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { MessageKey } from '@/i18n';
 import { HERO, REGIONS, REGION_LABEL, coverFor, imageById, imagesFor, sectionFromProfile, stylesFor, type Region, type Section } from '@/data/inspiration';
@@ -11,10 +11,14 @@ import { FallbackCover, InspoImage } from '@/features/inspiration/InspoImage';
 
 const SECTIONS: Section[] = ['all', 'women', 'men'];
 
+/** The chosen filters, kept while the app is open so coming back from a style shows the same list. */
+const last: { region: Region | 'all'; section: Section | null } = { region: 'all', section: null };
+
 export default function InspirationPage() {
-  const { t, profile } = useI18n();
-  const [region, setRegion] = useState<Region | 'all'>('all');
-  const [picked, setSection] = useState<Section | null>(null);
+  const { t, profile, ready } = useI18n();
+  const [region, setRegion] = useState<Region | 'all'>(last.region);
+  const [picked, setSection] = useState<Section | null>(last.section);
+  const filters = useRef<HTMLDivElement>(null);
   const section = picked ?? sectionFromProfile(profile?.section);
   const hero = imageById(HERO[section]);
   // A group with nothing for the chosen view (menswear-only styles under 女装) is left out.
@@ -23,8 +27,23 @@ export default function InspirationPage() {
 
   // The panel is drawn after the page loads, so the browser cannot jump to it by itself.
   useEffect(() => {
-    if (profile && window.location.hash === '#mine') document.getElementById('mine')?.scrollIntoView();
-  }, [profile]);
+    const id = window.location.hash.slice(1);
+    if (!ready || !id) return;
+    // After the router's own jump to the top.
+    const frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: id === 'mine' ? 'start' : 'center' }));
+    return () => cancelAnimationFrame(frame);
+  }, [ready]);
+
+  function pickRegion(r: Region | 'all') {
+    setRegion(r);
+    // From far down the list, start the new one at its top.
+    if (filters.current && filters.current.getBoundingClientRect().top < 0) filters.current.scrollIntoView();
+  }
+
+  useEffect(() => {
+    last.region = region;
+    last.section = picked;
+  }, [region, picked]);
 
   return (
     <main>
@@ -42,12 +61,13 @@ export default function InspirationPage() {
       <MyInspirationPanel section={section === 'all' ? 'any' : section} />
       <SavedPins />
 
-      <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label={t('inspiration.filterRegion')}>
-        <button type="button" className="chip" aria-pressed={regions.length > 1} onClick={() => setRegion('all')}>
+      <div ref={filters} className="mt-4" />
+      <div className="no-scrollbar sticky top-0 z-10 flex gap-2 overflow-x-auto bg-paper/95 px-5 py-2 backdrop-blur" role="group" aria-label={t('inspiration.filterRegion')}>
+        <button type="button" className="chip" aria-pressed={regions.length > 1} onClick={() => pickRegion('all')}>
           {t('inspiration.region.all')}
         </button>
         {shownRegions.map((r) => (
-          <button key={r} type="button" className="chip" aria-pressed={region === r} onClick={() => setRegion(r)}>
+          <button key={r} type="button" className="chip" aria-pressed={region === r} onClick={() => pickRegion(r)}>
             {t(REGION_LABEL[r])}
           </button>
         ))}
@@ -73,10 +93,10 @@ export default function InspirationPage() {
               const cover = coverFor(style.id, section);
               const href = section === 'all' ? `/inspiration/style/?id=${style.id}` : `/inspiration/style/?id=${style.id}&s=${section}`;
               return (
-                <li key={style.id} data-testid={`style-${style.id}`}>
+                <li key={style.id} id={`style-${style.id}`} data-testid={`style-${style.id}`}>
                   <Link href={href} className="block">
                     {cover ? (
-                      <InspoImage image={cover} alt="" className="aspect-[3/4] bg-soft w-full rounded-2xl object-cover" />
+                      <InspoImage image={cover} alt="" small className="aspect-[3/4] bg-soft w-full rounded-2xl object-cover" />
                     ) : (
                       <div className="relative">
                         <FallbackCover region={style.region} alt="" className="aspect-[3/4] bg-soft w-full rounded-2xl object-cover" />
@@ -101,7 +121,7 @@ export default function InspirationPage() {
 
       <section className="mx-5 mt-8 mb-6 rounded-xl bg-card p-4 text-xs text-muted">
         <p>{t('inspiration.sourceNote')}</p>
-        <Link href="/inspiration/credits/" className="mt-2 inline-block text-accent" data-testid="credits-link">
+        <Link href="/inspiration/credits/" className="mt-1 inline-block py-2 text-accent" data-testid="credits-link">
           {t('inspiration.creditsLink')}
         </Link>
       </section>

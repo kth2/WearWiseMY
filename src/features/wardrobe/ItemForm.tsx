@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+/* eslint-disable @next/next/no-img-element -- the photo just picked, from a blob URL */
+import { useRef, useState, type FormEvent } from 'react';
 import { FilePick } from '@/components/FilePick';
 import { GarmentPhoto } from '@/components/GarmentPhoto';
 import { sideFromSection, type GarmentSide } from '@/data/garments';
@@ -13,6 +14,9 @@ import { DIMENSIONS } from '@/engine/sizeCheck';
 import { fromCm, toCm } from '@/engine/units';
 import { Chip, ErrorText, parseNumber } from '@/features/profile/ui';
 import type { WardrobeItem } from '@/db/types';
+import { keepStorage } from '@/features/inspiration/myInspiration';
+import { useObjectUrl } from '@/features/inspiration/useObjectUrl';
+import { readPicture } from '@/lib/pictures';
 import { addItem, updateItem, type ItemInput } from './repo';
 import { itemName, kindName } from './names';
 
@@ -49,7 +53,11 @@ export function ItemForm({ initial, onSaved }: Props) {
   const [measure, setMeasure] = useState<Record<string, string>>(() =>
     Object.fromEntries(Object.entries(initial?.garmentMeasurements ?? {}).map(([d, v]) => [d, String(fromCm(v, units))])),
   );
-  const [photo, setPhoto] = useState<File | null | undefined>(undefined);
+  const [photo, setPhoto] = useState<Blob | null | undefined>(undefined);
+  const [reading, setReading] = useState(false);
+  const [photoError, setPhotoError] = useState<MessageKey | null>(null);
+  const pickNo = useRef(0);
+  const preview = useObjectUrl(photo);
   const [photoKey, setPhotoKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
@@ -58,6 +66,20 @@ export function ItemForm({ initial, onSaved }: Props) {
   const meta = category ? ITEM_META[category as CatalogId] : undefined;
   const sizeKind = meta?.slot === 'bottom' ? 'bottom' : meta && ['top', 'outer', 'onePiece'].includes(meta.slot) ? 'top' : undefined;
   const toggle = <T,>(cur: T | undefined, v: T) => (cur === v ? undefined : v);
+
+  /** Big phone photos are made smaller first; one that can't be shown is refused here, not saved as a blank. */
+  async function pickPhoto(file: File | undefined) {
+    if (!file) return;
+    const no = ++pickNo.current;
+    setReading(true);
+    setPhotoError(null);
+    const read = await readPicture(file);
+    if (no !== pickNo.current) return;
+    setReading(false);
+    setPhotoKey((k) => k + 1);
+    if ('error' in read) setPhotoError(`myInspo.error.${read.error}`);
+    else setPhoto(read.blob);
+  }
 
   function reset() {
     setCategory(undefined);
@@ -77,6 +99,7 @@ export function ItemForm({ initial, onSaved }: Props) {
     setPurchasedAt('');
     setMeasure({});
     setPhoto(undefined);
+    setPhotoError(null);
     setPhotoKey((k) => k + 1);
   }
 
@@ -124,6 +147,7 @@ export function ItemForm({ initial, onSaved }: Props) {
         window.scrollTo(0, 0);
         onSaved(id);
       }
+      if (photo) void keepStorage();
     } catch {
       setError(t('wardrobe.saveError'));
     } finally {
@@ -176,7 +200,15 @@ export function ItemForm({ initial, onSaved }: Props) {
       <h2 className="mt-6 font-display text-lg text-ink">{t('wardrobe.photo')}</h2>
       <p className="mt-1 text-xs text-muted">{t('wardrobe.photoHint')}</p>
       <div className="mt-2">
-        <FilePick key={photoKey} label={t(initial?.photoId !== undefined && photo !== null ? 'wardrobe.changePhoto' : 'wardrobe.pickPhoto')} chosen={photo?.name} accept="image/*" onPick={setPhoto} testId="photo" />
+        {preview ? <img src={preview} alt="" className="mb-2 h-28 w-28 rounded-2xl object-cover" data-testid="photo-preview" /> : null}
+        <FilePick
+          key={photoKey}
+          label={t(reading ? 'myInspo.saving' : photo || (initial?.photoId !== undefined && photo !== null) ? 'wardrobe.changePhoto' : 'wardrobe.pickPhoto')}
+          accept="image/*"
+          onPick={(f) => void pickPhoto(f)}
+          testId="photo"
+        />
+        <ErrorText>{photoError ? t(photoError) : null}</ErrorText>
       </div>
       {initial?.photoId !== undefined && photo !== null ? (
         <button type="button" className="min-h-11 text-sm text-muted underline" onClick={() => setPhoto(null)}>
@@ -185,7 +217,7 @@ export function ItemForm({ initial, onSaved }: Props) {
       ) : null}
 
       <ErrorText>{error}</ErrorText>
-      <button type="submit" className="btn-primary mt-5 w-full" disabled={busy}>
+      <button type="submit" className="btn-primary mt-5 w-full" disabled={busy || reading}>
         {initial ? t('common.save') : t('wardrobe.addButton')}
       </button>
 
@@ -283,7 +315,7 @@ export function ItemForm({ initial, onSaved }: Props) {
               </div>
             </div>
           ) : null}
-          <button type="submit" className="btn-primary w-full" disabled={busy}>
+          <button type="submit" className="btn-primary w-full" disabled={busy || reading}>
             {initial ? t('common.save') : t('wardrobe.addButton')}
           </button>
         </div>

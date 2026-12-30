@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import Dexie from 'dexie';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { LOOKS } from '@/data/looks';
 import { WearWiseDB, setDbForTests } from '@/db/schema';
@@ -46,6 +46,11 @@ describe('image asset registry', () => {
       expect(statSync(f).size, img.file).toBeLessThan(120_000);
       expect(img.file).toMatch(/^\/inspiration\/[a-z-]+-\d+\.webp$/);
     }
+  });
+
+  it('has a small version of each photo for lists, and no leftovers', () => {
+    for (const img of IMAGES) expect(statSync(path.resolve('public/inspiration/sm', path.basename(img.file))).size, img.file).toBeLessThan(60_000);
+    expect(readdirSync('public/inspiration/sm').sort()).toEqual(IMAGES.map((i) => path.basename(i.file)).sort());
   });
 
   it('has unique ids and files, no repeated photo', () => {

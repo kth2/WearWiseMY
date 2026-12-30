@@ -2,20 +2,25 @@
 
 /* eslint-disable @next/next/no-img-element -- static export: small local WebP files with an SVG fallback */
 import { useState } from 'react';
-import { fallbackSrc, imageSrc, type InspirationImage, type Region } from '@/data/inspiration';
+import { fallbackSrc, imageSrc, smallImageSrc, type InspirationImage, type Region } from '@/data/inspiration';
 
-/** A library photo. If it can't load (offline and not cached yet), the region's fallback image is shown. */
-export function InspoImage({ image, alt, className, eager }: { image: InspirationImage; alt: string; className?: string; eager?: boolean }) {
-  const [failed, setFailed] = useState(false);
+/**
+ * A library photo; `small` is for lists and grids, where the full size would only cost data.
+ * If it can't load (offline and not cached yet), the other size is tried, then the region's fallback image.
+ */
+export function InspoImage({ image, alt, className, eager, small }: { image: InspirationImage; alt: string; className?: string; eager?: boolean; small?: boolean }) {
+  const [tries, setTries] = useState(0);
+  const sources = small ? [smallImageSrc(image), imageSrc(image)] : [imageSrc(image), smallImageSrc(image)];
+  const failed = tries >= sources.length;
   return (
     <img
-      src={failed ? fallbackSrc(image.region) : imageSrc(image)}
+      src={sources[tries] ?? fallbackSrc(image.region)}
       alt={alt}
       width={image.width}
       height={image.height}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      onError={() => setFailed(true)}
+      onError={() => setTries((n) => Math.min(n + 1, sources.length))}
       data-fallback={failed ? 'true' : undefined}
       className={className}
     />

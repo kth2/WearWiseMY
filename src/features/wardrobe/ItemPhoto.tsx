@@ -22,8 +22,8 @@ export function usePhotoUrl(photoId?: number): string | undefined {
 }
 
 /** A garment the user owns: their own photo, or an example of that kind in its colour. */
-export function ItemPhoto({ item, className }: { item: Pick<WardrobeItem, 'category' | 'colours' | 'photoId'>; className?: string }) {
+export function ItemPhoto({ item, className, onUnreadable }: { item: Pick<WardrobeItem, 'category' | 'colours' | 'photoId'>; className?: string; onUnreadable?: () => void }) {
   const { profile } = useI18n();
   const ownUrl = usePhotoUrl(item.photoId);
-  return <GarmentPhoto catalog={item.category} colour={item.colours[0]} side={sideFromSection(profile?.section)} ownUrl={ownUrl} className={className} />;
+  return <GarmentPhoto catalog={item.category} colour={item.colours[0]} side={sideFromSection(profile?.section)} ownUrl={ownUrl} onOwnFailed={onUnreadable} className={className} />;
 }

@@ -938,5 +938,9 @@
   "shavedTips.glasses": "Square or rectangular glasses balance a round head shape. For sunglasses, try a larger rectangular frame.",
   "shavedTips.beard": "A short, tidy beard adds definition to the jaw. Clean-shaven works just as well.",
   "shavedTips.hat": "Put sunscreen on your scalp in the Malaysian sun. A hat gives shade and finishes the outfit.",
-  "styleTips.from": "Based on:"
+  "styleTips.from": "Based on:",
+  "wardrobe.photoUnreadable": "This photo's format can't be shown, so an example stands in.",
+  "update.ready": "A new version is ready",
+  "update.now": "Update",
+  "update.later": "Later"
 }

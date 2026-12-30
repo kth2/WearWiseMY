@@ -1,4 +1,4 @@
-// Generates out/sw.js after `next build`: precaches every exported file so the app works offline.
+// Generates out/sw.js after `next build`: precaches the app so it opens at once and works offline.
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -14,14 +14,14 @@ async function walk(dir) {
 
 const relFiles = (await walk(OUT))
   .map((f) => '/' + path.relative(OUT, f).split(path.sep).join('/'))
-  .filter((f) => f !== '/sw.js' && f !== '/.nojekyll' && !f.endsWith('.txt') && !f.endsWith('.map'));
+  .filter((f) => f !== '/sw.js' && f !== '/.nojekyll' && !f.endsWith('.map'));
 
 // Library and garment photos are cached the first time they are viewed, not up front, to keep the install light.
 // The home-screen covers are precached so the home page looks right offline.
 const inspirationSrc = await readFile(path.resolve('src/data/inspiration.ts'), 'utf8');
 const homeIds = [...inspirationSrc.matchAll(/imageId: 'pexels-(\d+)'/g)].map((m) => m[1]);
 const isLibraryPhoto = (f) => /^\/(inspiration|items)\/.+\.webp$/.test(f);
-const keepPhoto = (f) => homeIds.some((id) => f.endsWith(`-${id}.webp`));
+const keepPhoto = (f) => homeIds.some((id) => f.startsWith('/inspiration/sm/') && f.endsWith(`-${id}.webp`));
 const precacheFiles = relFiles.filter((f) => !isLibraryPhoto(f) || keepPhoto(f));
 
 const hash = createHash('sha256');
@@ -35,7 +35,31 @@ const PHOTOS = 'wearwise-photos-v2';
 const PRECACHE = ${JSON.stringify(files)};
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  event.waitUntil(precache());
+});
+
+// Files under _next/static have their content in their name, so an update takes the unchanged ones from the version
+// already on the phone. The rest is fetched past the browser's own cache, so versions are never mixed.
+async function precache() {
+  const old = (await caches.keys()).filter((k) => k !== CACHE && k !== PHOTOS);
+  const cache = await caches.open(CACHE);
+  const missing = [];
+  await Promise.all(
+    PRECACHE.map(async (f) => {
+      const fixed = f.startsWith('${BASE}/_next/static/');
+      for (const k of fixed ? old : []) {
+        const have = await (await caches.open(k)).match(f);
+        if (have) return cache.put(f, have);
+      }
+      missing.push(new Request(f, { cache: fixed ? 'default' : 'no-cache' }));
+    }),
+  );
+  await cache.addAll(missing);
+}
+
+// A new version waits until the person taps "update" or closes the app, so an open page never loses its files.
+self.addEventListener('message', (event) => {
+  if (event.data === 'update') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -53,7 +77,7 @@ self.addEventListener('fetch', (event) => {
     let p = url.pathname;
     if (!p.endsWith('/')) p += '/';
     event.respondWith(
-      fetch(req).catch(() => caches.match(p + 'index.html').then((r) => r || caches.match('${BASE}/index.html'))),
+      fromApp(p + 'index.html').then((r) => r || fetch(req).catch(() => fromApp('${BASE}/index.html'))),
     );
     return;
   }
@@ -73,8 +97,13 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-  event.respondWith(caches.match(req, { ignoreSearch: true }).then((cached) => cached || fetch(req)));
+  event.respondWith(fromApp(req).then((cached) => cached || caches.match(req, { ignoreSearch: true })).then((cached) => cached || fetch(req)));
 });
+
+// This version's own copy; a newer version may already be waiting in another cache.
+function fromApp(req) {
+  return caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true }));
+}
 `;
 
 await writeFile(path.join(OUT, 'sw.js'), sw);
