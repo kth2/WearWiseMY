@@ -21,6 +21,7 @@ function Detail({ item }: { item: WardrobeItem }) {
   const tt = (k: string, v?: Record<string, string | number>) => translate(lang, k as MessageKey, v);
   const router = useRouter();
   const log = useLiveQuery(() => getDb().wearLog.where('itemId').equals(item.id!).reverse().sortBy('wornAt'), [item.id]);
+  const [unreadable, setUnreadable] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   if (!log) return null;
@@ -46,13 +47,13 @@ function Detail({ item }: { item: WardrobeItem }) {
   return (
     <div className="px-5 pb-10">
       <div data-testid={item.photoId !== undefined ? 'item-photo' : undefined}>
-        <ItemPhoto item={item} className="aspect-square w-full rounded-3xl" />
+        <ItemPhoto item={item} className="aspect-square w-full rounded-3xl" onUnreadable={() => setUnreadable(true)} />
       </div>
-      {item.photoId === undefined ? (
+      {item.photoId === undefined || unreadable ? (
         <p className="mt-2 text-xs text-muted">
-          {t('wardrobe.examplePhoto')}{' '}
+          {t(unreadable ? 'wardrobe.photoUnreadable' : 'wardrobe.examplePhoto')}{' '}
           <Link href={`/wardrobe/add/?id=${item.id}`} className="inline-block py-2 font-semibold text-accent">
-            {t('wardrobe.addOwnPhoto')}
+            {t(unreadable ? 'wardrobe.changePhoto' : 'wardrobe.addOwnPhoto')}
           </Link>
         </p>
       ) : null}

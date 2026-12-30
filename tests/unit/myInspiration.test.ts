@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import Dexie from 'dexie';
 import { Blob as NodeBlob } from 'node:buffer';
 import { WearWiseDB, setDbForTests } from '@/db/schema';
-import { addMyInspiration, allMyInspiration, cleanLink, myInspirationFor, myInspirationPhoto, removeMyInspiration, updateMyInspiration, MAX_BYTES } from '@/features/inspiration/myInspiration';
+import { addMyInspiration, allMyInspiration, cleanLink, myInspirationFor, myInspirationPhoto, removeMyInspiration, updateMyInspiration } from '@/features/inspiration/myInspiration';
+import { MAX_BYTES } from '@/lib/pictures';
 import { exportAll } from '@/features/data/backup';
 
 // jsdom's Blob does not survive fake-indexeddb's structured clone; browsers' does. Use Node's here.

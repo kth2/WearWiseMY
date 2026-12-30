@@ -122,3 +122,51 @@ test('weather failure is shown, not made up', async ({ page, context }) => {
   await expect(page.getByTestId('weather-failed')).toHaveText('现在查不到天气，这次先不管天气。');
   await expect(page.getByTestId('weather')).toHaveCount(0);
 });
+
+test('own photo: a big one is made smaller, an unreadable one is refused, an old unreadable one shows the example', async ({ page }) => {
+  await start(page);
+  await page.goto('/wardrobe/add/');
+  // A 3000×2000 picture, like one from a phone camera.
+  const big = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(3000, 2000);
+    const g = c.getContext('2d')!;
+    for (let i = 0; i < 4000; i++) {
+      g.fillStyle = `hsl(${(i * 47) % 360} 70% 50%)`;
+      g.fillRect((i * 131) % 3000, (i * 77) % 2000, 60, 60);
+    }
+    return [...new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: 0.95 })).arrayBuffer())];
+  });
+  await page.getByTestId('photo').setInputFiles({ name: 'photo.heic', mimeType: 'image/heic', buffer: Buffer.alloc(2000, 7) });
+  await expect(page.getByRole('alert').filter({ hasText: 'HEIC' })).toBeVisible();
+  await expect(page.getByTestId('photo-preview')).toHaveCount(0);
+  await page.getByTestId('photo').setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(big) });
+  await expect(page.getByTestId('photo-preview')).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'HEIC' })).toHaveCount(0);
+  await quickAdd(page, 'T恤', '白', '白色T恤');
+  await page.getByRole('link', { name: '返回' }).click();
+  const photo = page.getByTestId('wardrobe-item').locator('[data-photo="own"] img');
+  await expect.poll(() => photo.evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBe(1200);
+
+  // One saved by an earlier version in a format the browser can't show.
+  await page.evaluate(
+    () =>
+      new Promise<void>((done, fail) => {
+        const open = indexedDB.open('wearwise-my');
+        open.onerror = () => fail(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('photos', 'readwrite');
+          const store = tx.objectStore('photos');
+          const all = store.getAll();
+          all.onsuccess = () => store.put({ ...all.result[0], blob: new Blob([new Uint8Array(500)], { type: 'image/heic' }) });
+          tx.oncomplete = () => {
+            open.result.close();
+            done();
+          };
+        };
+      }),
+  );
+  await page.reload();
+  await expect(page.getByTestId('wardrobe-item').locator('[data-photo="example"] img')).toBeVisible();
+  await page.getByTestId('wardrobe-item').click();
+  await expect(page.getByText('这张照片的格式打不开，先用示意照片代替。')).toBeVisible();
+});

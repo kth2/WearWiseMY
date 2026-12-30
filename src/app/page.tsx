@@ -97,7 +97,7 @@ export default function TodayPage() {
             {homeSlots(sectionFromProfile(profile.section)).map(({ style, image }) => (
               <li key={style.id} className="w-36 shrink-0 snap-start">
                 <Link href={`/inspiration/style/?id=${style.id}`} className="block">
-                  <InspoImage image={image} alt="" eager className="aspect-[3/4] w-full rounded-2xl bg-soft object-cover" />
+                  <InspoImage image={image} alt="" eager small className="aspect-[3/4] w-full rounded-2xl bg-soft object-cover" />
                   <p className="mt-2 text-sm text-ink">{t(style.title)}</p>
                 </Link>
               </li>

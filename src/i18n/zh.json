@@ -938,5 +938,9 @@
   "shavedTips.glasses": "眼镜选有角度的方框，和圆的头形互相衬托。墨镜可以选大一点的方框。",
   "shavedTips.beard": "短而整齐的胡子能让下巴线条更清楚。不留胡子也干净好看。",
   "shavedTips.hat": "在马来西亚，头皮也要涂防晒。帽子可以遮阳，也是一件配饰。",
-  "styleTips.from": "参考："
+  "styleTips.from": "参考：",
+  "wardrobe.photoUnreadable": "这张照片的格式打不开，先用示意照片代替。",
+  "update.ready": "有新版本了",
+  "update.now": "更新",
+  "update.later": "晚点再说"
 }

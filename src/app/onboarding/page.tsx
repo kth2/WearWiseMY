@@ -159,7 +159,7 @@ function PhotoChoice({ photo, label, pressed, onClick, tall }: { photo: string; 
       onClick={onClick}
       className={`relative block w-full overflow-hidden rounded-2xl bg-soft text-left transition-transform active:scale-[0.98] ${tall ? 'aspect-[3/5]' : 'aspect-[4/5]'} ${pressed ? 'ring-3 ring-accent ring-offset-2 ring-offset-paper' : ''}`}
     >
-      <InspoImage image={imageById(photo)} alt="" eager className="h-full w-full object-cover" />
+      <InspoImage image={imageById(photo)} alt="" eager small className="h-full w-full object-cover" />
       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pt-10 pb-3 font-display text-lg text-white">{label}</span>
       {pressed ? (
         <span aria-hidden="true" className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-accent text-white">

@@ -157,6 +157,11 @@ export function imageSrc(img: InspirationImage): string {
   return withBase(img.file);
 }
 
+/** The 480px version for lists and grids (scripts/make-thumbs.py), about a third of the full photo's size. */
+export function smallImageSrc(img: InspirationImage): string {
+  return withBase(img.file.replace('/inspiration/', '/inspiration/sm/'));
+}
+
 export function fallbackSrc(region: Region): string {
   return withBase(FALLBACK_IMAGE[region]);
 }

@@ -13,7 +13,8 @@ import { IMAGES, imageSrc, styleById } from '@/data/inspiration';
 import type { LookSection } from '@/engine/lookShopping';
 import { getAiConfig } from '@/features/ai/settings';
 import { blobToAiImage, lookFromImage, type ImageLook } from '@/features/ai/lookFromImage';
-import { NO_STYLE, addMyInspiration, maybeImage, myInspirationPhoto, shrinkImage } from '@/features/inspiration/myInspiration';
+import { NO_STYLE, addMyInspiration, myInspirationPhoto } from '@/features/inspiration/myInspiration';
+import { maybeImage, shrinkImage } from '@/lib/pictures';
 import { ShopTheLook } from '@/features/inspiration/ShopTheLook';
 import { useObjectUrl } from '@/features/inspiration/useObjectUrl';
 

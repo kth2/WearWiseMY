@@ -124,7 +124,7 @@ test('Pinterest: search link, saved pin, embed only after a tap and only online'
 
 test('photos that cannot load fall back to the local image', async ({ page, context }) => {
   await start(page);
-  await context.route('**/inspiration/*.webp', (route) => route.abort());
+  await context.route('**/inspiration/**/*.webp', (route) => route.abort());
   await page.goto('/inspiration/style/?id=sporty');
   await expect(page.locator('[data-testid="style-photos"] img[data-fallback="true"]')).toHaveCount(4);
   await expect(page.locator('[data-testid="style-photos"] img').first()).toHaveAttribute('src', /\/fallback\/general\.svg$/);
@@ -173,4 +173,20 @@ test('shaved-head styles: menswear only, with tips and pieces to buy', async ({ 
   await expect(page.getByRole('button', { name: '女装', exact: true })).toHaveCount(0);
   await expect(page.getByTestId('look-piece')).toHaveCount(6);
   await expect(page.getByTestId('style-tips').getByRole('listitem')).toHaveCount(5);
+});
+
+test('lists use the small photos, and coming back from a style keeps the filter and the place', async ({ page }) => {
+  await start(page);
+  await page.goto('/inspiration/');
+  await page.getByRole('button', { name: '男装', exact: true }).click();
+  await page.getByRole('button', { name: '日本', exact: true }).click();
+  const card = page.getByTestId('style-jp-office');
+  await expect(card.locator('img')).toHaveAttribute('src', /\/inspiration\/sm\/jp-office-\d+\.webp$/);
+  await card.getByRole('link').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('日系上班');
+  await page.getByRole('link', { name: '返回' }).click();
+  await expect(page.getByRole('button', { name: '日本', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: '男装', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('region-kr')).toHaveCount(0);
+  await expect(card).toBeInViewport();
 });

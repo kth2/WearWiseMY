@@ -44,7 +44,7 @@ function StyleView() {
 
   return (
     <main>
-      <PageHeader title={t(style.title)} backHref="/inspiration/" />
+      <PageHeader title={t(style.title)} backHref={`/inspiration/#style-${style.id}`} />
       {style.only ? null : (
         <div className="flex gap-2 px-5" role="group" aria-label={t('inspiration.filterSection')}>
           {SECTIONS.map((s) => (
@@ -72,11 +72,11 @@ function StyleView() {
             <InspoImage image={img} alt={t('todayLook.photoAlt', { style: t(style.title) })} eager className="aspect-[3/4] w-full rounded-3xl bg-soft object-cover" />
             <p className="mt-1 text-xs text-muted" data-testid="photo-credit">
               {t('inspiration.credit', { name: img.photographer, source: 'Pexels' })} ·{' '}
-              <a href={img.sourcePage} target="_blank" rel="noopener noreferrer" className="text-accent">
+              <a href={img.sourcePage} target="_blank" rel="noopener noreferrer" className="inline-block py-1 text-accent underline">
                 {t('inspiration.sourceLink')}
               </a>{' '}
               ·{' '}
-              <a href={img.licenseUrl} target="_blank" rel="noopener noreferrer" className="text-accent">
+              <a href={img.licenseUrl} target="_blank" rel="noopener noreferrer" className="inline-block py-1 text-accent underline">
                 {img.license}
               </a>
             </p>
